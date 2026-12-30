@@ -1,0 +1,29 @@
+{
+  "name": "wrong-answers-only",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/jepoorbaugh/wrong-answers-only#readme",
+  "bugs": {
+    "url": "https://github.com/jepoorbaugh/wrong-answers-only/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jepoorbaugh/wrong-answers-only.git"
+  },
+  "license": "ISC",
+  "author": "Josh Poorbaugh, Ethan Poorbaugh",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "firebase": "^13.5.1"
+  }
+}

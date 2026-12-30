@@ -1,281 +1,123 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#171326">
-<meta name="description" content="A chaotic multiplayer party game. Guess the famous phrase, then vote for the funniest wrong answer.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<title>Wrong Answers Only</title>
-<style>
-:root{--bg:#100e19;--panel:#1b1828;--panel2:#262238;--ink:#fbf9ff;--muted:#b7b1c9;--purple:#9274ff;--pink:#ff6ba6;--mint:#66e6b4;--gold:#ffd166;--red:#ff657a;--line:#39334d}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#30204c 0,transparent 38%),radial-gradient(ellipse at 100% 20%,#3a1e3b 0,transparent 30%),var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:20px 14px 50px}
-main{width:min(100%,650px);margin:auto}header{text-align:center;margin:8px 0 20px}h1{font-size:clamp(2rem,8vw,3.2rem);line-height:1.02;letter-spacing:-.06em;margin:0;background:linear-gradient(90deg,var(--purple),var(--pink),var(--gold));color:transparent;background-clip:text}header p{color:var(--muted);margin:10px 0 0}.panel{background:linear-gradient(150deg,rgba(39,34,57,.97),rgba(25,22,37,.98));border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,28px);box-shadow:0 18px 55px #0006;margin:14px 0}.hidden{display:none!important}.center{text-align:center}.muted,.hint{color:var(--muted)}.hint{font-size:.88rem}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;color:var(--muted);font-weight:800}.roomcode{font-size:2rem;letter-spacing:.18em;font-weight:900;color:var(--gold)}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:13px;background:#13111d;color:var(--ink);padding:14px;font:inherit;margin:6px 0}textarea{resize:vertical;min-height:76px}button{border:0;border-radius:14px;padding:14px 17px;font:inherit;font-weight:800;color:#fff;background:linear-gradient(110deg,#795cf0,#a35de9);cursor:pointer;transition:transform .12s,filter .12s;width:100%;margin:6px 0;box-shadow:0 6px 18px #0003}button:hover{filter:brightness(1.1);transform:translateY(-1px)}button:active{transform:scale(.985)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.secondary{background:#373149;box-shadow:none}.mint{background:linear-gradient(110deg,#40c995,#72e6b7);color:#10251e}.pink{background:linear-gradient(110deg,#e84e91,#ff82ad)}.gold{background:linear-gradient(110deg,#d89c25,#ffdc78);color:#352300}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.pill{display:inline-flex;padding:5px 10px;border-radius:99px;background:#39314f;color:#ddd4ff;font-size:.75rem;font-weight:800}.players{list-style:none;padding:0;margin:12px 0}.players li,.scoreline,.answer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;margin:7px 0;border-radius:13px;background:#282438}.players li span:first-child,.answer strong{overflow-wrap:anywhere}.hosttag{color:var(--gold);font-size:.7rem;font-weight:900}.timer{font-size:4rem;line-height:1.05;font-weight:950;letter-spacing:-.06em;color:var(--pink);margin:12px 0}.timer.urgent{color:var(--red);animation:pulse .55s infinite alternate}@keyframes pulse{to{transform:scale(1.06);text-shadow:0 0 24px #ff657a99}}.phrase{font-size:clamp(1.45rem,5vw,2.1rem);font-weight:900;line-height:1.25;margin:16px 0;color:#d8ccff}.answer{background:#302a42}.answer button{width:auto;margin:0;padding:9px 14px}.scoreline strong{color:var(--gold)}.progress{height:8px;background:#373149;border-radius:9px;overflow:hidden}.progress>div{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width .2s}.tiny{font-size:.78rem;color:var(--muted)}.sectiontitle{margin:4px 0 12px}.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#f8f4ff;color:#211a32;padding:12px 18px;border-radius:12px;font-weight:800;box-shadow:0 10px 30px #0008;z-index:20;max-width:90%;text-align:center}.winner{font-size:2rem;color:var(--gold);font-weight:950}.confetti{position:fixed;top:-20px;width:9px;height:14px;z-index:10;pointer-events:none;animation:fall 2.8s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.1}}.toggle{display:flex;gap:8px;align-items:center;margin:8px 0;color:var(--muted);font-size:.9rem}.toggle input{width:auto;margin:0}.footer{text-align:center;color:#8f879f;font-size:.78rem;margin:22px 0}.danger{color:#ff9aaa}.tagrow{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}
-</style>
-</head>
-<body><main>
-<header><h1>Wrong Answers Only</h1><p>Know the phrase. Ruin it beautifully. Win glory.</p></header>
+    <head>
+        <link rel="stylesheet" href="src/style.css" />
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+        <meta name="theme-color" content="#171326" />
+        <meta
+            name="description"
+            content="A chaotic multiplayer party game. Guess the famous phrase, then vote for the funniest wrong answer."
+        />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <link rel="icon" href="/icon-192.png" />
+        <title>Wrong Answers Only</title>
+    </head>
+    <body>
+        <main>
+            <header>
+                <h1>Wrong Answers Only</h1>
+                <p>Know the phrase. Ruin it beautifully. Win glory.</p>
+            </header>
 
-<section id="join" class="panel">
-  <h2 class="sectiontitle">Let's play.</h2>
-  <input id="name" maxlength="14" placeholder="Your name" autocomplete="nickname">
-  <div class="row"><input id="roomCode" maxlength="5" placeholder="Room code" autocapitalize="characters"><button id="joinBtn" class="secondary">Join room</button></div>
-  <button id="createBtn" class="mint">Create a room</button>
-  <p class="hint center">One person creates a room and shares the 5-character code. Everyone plays on their own phone.</p>
-  <p id="connection" class="tiny center">Connecting…</p>
-</section>
+            <section id="join" class="panel">
+                <h2 class="sectiontitle">Let's play.</h2>
+                <input id="name" maxlength="14" placeholder="Your name" autocomplete="nickname" />
+                <div class="row">
+                    <input id="roomCode" maxlength="5" placeholder="Room code" autocapitalize="characters" />
+                    <button id="joinBtn" class="secondary">Join room</button>
+                </div>
+                <button id="createBtn" class="mint">Create a room</button>
+                <p class="hint center">
+                    One person creates a room and shares the 5-character code. Everyone plays on their own phone.
+                </p>
+                <p id="connection" class="tiny center">Connecting…</p>
+            </section>
 
-<section id="lobby" class="panel hidden">
-  <div class="center"><div class="eyebrow">Your room code</div><div id="roomDisplay" class="roomcode">-----</div><button id="copyCode" class="secondary">Copy invite code</button></div>
-  <h3>Players <span id="playerCount" class="pill">0</span></h3><ul id="playerList" class="players"></ul>
-  <div id="hostSettings" class="hidden">
-    <label class="hint" for="rounds">Rounds</label><select id="rounds"><option>5</option><option selected>7</option><option>10</option><option>15</option></select>
-    <label class="hint" for="categoryPick">Categories</label><select id="categoryPick"><option value="All">Everything mixed</option><option value="Movie">Movies & TV</option><option value="Song">Music</option><option value="Quote">Famous sayings</option><option value="Bible">Bible</option><option value="Sports">Sports</option><option value="General">General knowledge</option></select>
-    <label class="toggle"><input id="soundOn" type="checkbox" checked> Sound effects</label>
-    <button id="addCustom" class="secondary">Add a custom phrase</button>
-    <p class="tiny">Custom phrases are added to this room's game. Include the full answer and initials clue.</p>
-    <button id="start" class="mint">Start the chaos!</button>
-  </div>
-  <p id="lobbyMessage" class="hint center">Waiting for the host to start…</p>
-  <button id="leave" class="secondary">Leave room</button>
-</section>
+            <section id="lobby" class="panel hidden">
+                <div class="center">
+                    <div class="eyebrow">Your room code</div>
+                    <div id="roomDisplay" class="roomcode">-----</div>
+                    <button id="copyCode" class="secondary">Copy invite code</button>
+                </div>
+                <h3>Players <span id="playerCount" class="pill">0</span></h3>
+                <ul id="playerList" class="players"></ul>
+                <div id="hostSettings" class="hidden">
+                    <label class="hint" for="rounds">Rounds</label>
+                    <select id="rounds">
+                        <option>5</option>
+                        <option selected>7</option>
+                        <option>10</option>
+                        <option>15</option>
+                    </select>
+                    <label class="hint" for="categoryPick">Categories</label>
+                    <select id="categoryPick">
+                        <option value="All">Everything mixed</option>
+                        <option value="Movie">Movies &amp; TV</option>
+                        <option value="Song">Music</option>
+                        <option value="Quote">Famous sayings</option>
+                        <option value="Bible">Bible</option>
+                        <option value="Sports">Sports</option>
+                        <option value="General">General knowledge</option>
+                    </select>
+                    <label class="toggle"><input id="soundOn" type="checkbox" checked /> Sound effects</label>
+                    <button id="addCustom" class="secondary">Add a custom phrase</button>
+                    <p class="tiny">
+                        Custom phrases are added to this room's game. Include the full answer and initials clue.
+                    </p>
+                    <button id="start" class="mint">Start the chaos!</button>
+                </div>
+                <p id="lobbyMessage" class="hint center">Waiting for the host to start…</p>
+                <button id="leave" class="secondary">Leave room</button>
+            </section>
 
-<section id="game" class="panel hidden">
-  <div class="row"><div><div class="eyebrow">Round <span id="roundNo">1</span> / <span id="roundTotal">7</span></div><div id="category" class="tiny"></div></div><div class="center"><span id="roundBadge" class="pill">NORMAL ROUND</span></div></div>
-  <div class="phrase center" id="clue"></div>
-  <div id="solveArea">
-    <div id="timer" class="timer center">30</div><div class="progress"><div id="timeBar" style="width:100%"></div></div>
-    <textarea id="answer" maxlength="120" placeholder="Type what you think the phrase is…"></textarea>
-    <button id="submit" class="mint">Lock in my answer</button><p id="solveMessage" class="hint center"></p>
-  </div>
-  <div id="voteArea" class="hidden">
-    <h3 class="center">Vote for the funniest wrong answer 😂</h3><p class="hint center">Answers are anonymous. No voting for yourself.</p><div id="voteList"></div><p id="voteMessage" class="hint center"></p><button id="skipVote" class="secondary">Skip my vote</button><div class="tiny center" id="voteClock"></div>
-  </div>
-  <div id="resultsArea" class="hidden">
-    <h3 class="center">Round recap</h3><div id="roundResults"></div><button id="next" class="mint hidden">Next round</button><p id="waitingNext" class="hint center"></p>
-  </div>
-</section>
+            <section id="game" class="panel hidden">
+                <div class="row">
+                    <div>
+                        <div class="eyebrow">Round <span id="roundNo">1</span> / <span id="roundTotal">7</span></div>
+                        <div id="category" class="tiny"></div>
+                    </div>
+                    <div class="center"><span id="roundBadge" class="pill">NORMAL ROUND</span></div>
+                </div>
+                <div class="phrase center" id="clue"></div>
+                <div id="solveArea">
+                    <div id="timer" class="timer center">30</div>
+                    <div class="progress"><div id="timeBar" style="width: 100%"></div></div>
+                    <textarea id="answer" maxlength="120" placeholder="Type what you think the phrase is…"></textarea>
+                    <button id="submit" class="mint">Lock in my answer</button>
+                    <p id="solveMessage" class="hint center"></p>
+                </div>
+                <div id="voteArea" class="hidden">
+                    <h3 class="center">Vote for the funniest wrong answer 😂</h3>
+                    <p class="hint center">Answers are anonymous. No voting for yourself.</p>
+                    <div id="voteList"></div>
+                    <p id="voteMessage" class="hint center"></p>
+                    <button id="skipVote" class="secondary">Skip my vote</button>
+                    <div class="tiny center" id="voteClock"></div>
+                </div>
+                <div id="resultsArea" class="hidden">
+                    <h3 class="center">Round recap</h3>
+                    <div id="roundResults"></div>
+                    <button id="next" class="mint hidden">Next round</button>
+                    <p id="waitingNext" class="hint center"></p>
+                </div>
+            </section>
 
-<section id="final" class="panel hidden">
-  <div class="center"><div class="eyebrow">That's a wrap</div><div class="winner" id="champion">🏆 Champion!</div><h2>Final leaderboard</h2></div>
-  <div id="finalScores"></div><div id="awards"></div>
-  <button id="rematch" class="mint">Rematch with this crew</button><button id="newRoom" class="secondary">Start a new room</button>
-</section>
-<div class="footer">Wrong Answers Only • Be clever. Be quick. Be spectacularly wrong.</div>
-</main><div id="toast" class="toast hidden"></div>
+            <section id="final" class="panel hidden">
+                <div class="center">
+                    <div class="eyebrow">That's a wrap</div>
+                    <div class="winner" id="champion">🏆 Champion!</div>
+                    <h2>Final leaderboard</h2>
+                </div>
+                <div id="finalScores"></div>
+                <div id="awards"></div>
+                <button id="rematch" class="mint">Rematch with this crew</button>
+                <button id="newRoom" class="secondary">Start a new room</button>
+            </section>
 
-<!-- Firebase compat SDKs. Replace config below with your Firebase project's web config. -->
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyDVuLeJeKpZwCI5UdUczQGCltTlNsx7l-U",
-  authDomain: "wrong-answers-only-eeac9.firebaseapp.com",
-  projectId: "wrong-answers-only-eeac9",
-  storageBucket: "wrong-answers-only-eeac9.firebasestorage.app",
-  messagingSenderId: "1091163003204",
-  appId: "1:1091163003204:web:7587a8ab9da67ff2e75f11",
-  measurementId: "G-0FSQNRNRG4"
-};
-
-const BANK = [
-["Movie","I. B. B.","I'll be back"],["Movie","M. the F. be with Y.","May the Force be with you"],["Movie","I. S. D. P.","I see dead people"],["Movie","S. M. the M.","Show me the money"],["Movie","W. S. S.","Why so serious?"],["Movie","H. L. V. B.","Hasta la vista, baby"],["Movie","I. am Y. F.","I am your father"],["Movie","Y. C. H. the T.","You can't handle the truth"],["Movie","G. A. M. M. D.","Go ahead, make my day"],["Movie","Y. H. M. at H.","You had me at hello"],["Movie","T. N. C. in B.","There's no crying in baseball"],["Movie","L. is like a B. of C.","Life is like a box of chocolates"],["Movie","I. F. the N. the N. for S.","I feel the need, the need for speed"],["Movie","D. or D. N. there is N. T.","Do or do not. There is no try"],["Movie","A. L. T. A. in a G. F. F. A.","A long time ago in a galaxy far, far away"],["Movie","Y. T. to M.","You talkin' to me?"],["Movie","T. N. P. like H.","There's no place like home"],["Movie","I. M. the K. of the W.","I'm the king of the world"],["Movie","F. M. D. I. D. G. a D.","Frankly, my dear, I don't give a damn"],["Movie","the F. R. of F. C. is Y. D. N. T. about F. C.","The first rule of Fight Club is you do not talk about Fight Club"],
-["Song","L. it B.","Let it be"],["Song","H. C. the S.","Here comes the sun"],["Song","I. W. A. L. Y.","I will always love you"],["Song","W. are the C.","We are the champions"],["Song","D. S. B.","Don't stop believin'"],["Song","S. to H.","Stairway to heaven"],["Song","B. J. is N. M. L.","Billie Jean is not my lover"],["Song","I. C. G. N. S.","I can't get no satisfaction"],["Song","J. is a F.","Jolene is a fine woman"],["Song","T. B. L.","Total eclipse of the heart"],
-["Quote","I. H. a D.","I have a dream"],["Quote","T. B. or N. to B.","To be or not to be"],["Quote","E. M. D. W.","Elementary, my dear Watson"],["Quote","N. M. is an I.","No man is an island"],["Quote","the O. T. W. H. to F. is F. I.","The only thing we have to fear is fear itself"],["Quote","A. N. W. Y. C. C. D. for Y.","Ask not what your country can do for you"],["Quote","the P. is M. than the S.","The pen is mightier than the sword"],["Quote","B. is B.","Beauty is in the eye of the beholder"],["Quote","A. P. a D. K.","A picture is worth a thousand words"],
-["Bible","J. W.","Jesus wept"],["Bible","the L. is my S.","The Lord is my shepherd"],["Bible","F. G. so L. the W.","For God so loved the world"],["Bible","I. can D. all T. through C.","I can do all things through Christ"],["Bible","B. are the P. in H.","Blessed are the pure in heart"],["Bible","the T. shall S. Y. F.","The truth shall set you free"],["Bible","L. Y. N. as Y. L. Y.","Love your neighbor as yourself"],
-["Sports","J. D. N. G. U.","Just do not give up"],["Sports","T. O. is N. O.","The offense is not optional"],["Sports","H. R. is H. R.","Home run is home run"],["Sports","G. T. the G.","Go to the game"],
-["General","R. when Y. can. A. when Y. M.","Roll when you can. And when you must"],["General","B. the C.","Break the code"],["General","T. M. the M.","The more the merrier"],["General","E. is B. than P.","Easy is better than perfect"],["General","W. there's a W. there's a W.","Where there's a will, there's a way"]
-].map((x,i)=>({id:"b"+i,category:x[0],initials:x[1],answer:x[2]}));
-
-let app,db,auth,user=null,room=null,roomRef=null,playersRef=null,stateRef=null,isHost=false,myName="",timerHandle=null,toastHandle=null,lastPhase="",lastRound=-1,sound=true,localCustom=[];
-const $=id=>document.getElementById(id);
-const screens=["join","lobby","game","final"];
-function screen(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
-function notify(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");clearTimeout(toastHandle);toastHandle=setTimeout(()=>$("toast").classList.add("hidden"),2600);}
-function cleanName(v){return (v||"").replace(/[.#$\/\[\]\u0000-\u001f]/g,"").trim().slice(0,14)||"Player";}
-function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’‘]/g,"'").replace(/[^a-z0-9]/g,"");}
-function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
-function soundFx(kind){if(!sound)return;try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type="sine";o.frequency.value=kind==="win"?880:kind==="tick"?500:kind==="vote"?660:350;g.gain.setValueAtTime(.07,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.18);o.start();o.stop(c.currentTime+.19);o.onended=()=>c.close();}catch(e){}}
-function confetti(){for(let i=0;i<65;i++){const e=document.createElement("i");e.className="confetti";e.style.left=Math.random()*100+"vw";e.style.background=["#9274ff","#ff6ba6","#ffd166","#66e6b4"][i%4];e.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),3800);}}
-function dbReady(){return !!(db&&user);}
-function codeGen(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";return Array.from({length:5},()=>chars[Math.floor(Math.random()*chars.length)]).join("");}
-function sayConnection(s){$("connection").textContent=s;}
-async function init(){
- try{
-  if(firebaseConfig.apiKey==="PASTE_API_KEY") {sayConnection("Setup needed: add your Firebase config first.");return;}
-  app=firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.database();
-  await auth.signInAnonymously();user=auth.currentUser;sayConnection("Connected. Ready to play!");
- }catch(e){sayConnection("Connection problem: "+e.message);console.error(e);}
-}
-function requireReady(){if(!dbReady()){notify("Finish Firebase setup first, then refresh this page.");return false;}return true;}
-function roomPath(){return "rooms/"+room;}
-function listenRoom(){
- roomRef=db.ref(roomPath());playersRef=roomRef.child("players");stateRef=roomRef.child("state");
- playersRef.on("value",s=>renderPlayers(s.val()||{}),e=>notify(e.message));
- stateRef.on("value",s=>{const st=s.val();if(st)renderState(st);},e=>notify(e.message));
- roomRef.child("settings").on("value",s=>{const v=s.val()||{};sound=v.sound!==false;});
- roomRef.child("players").child(user.uid).onDisconnect().remove();
- $("roomDisplay").textContent=room;$("roomCode").value=room;screen("lobby");
-}
-async function createRoom(){
- if(!requireReady())return;myName=cleanName($("name").value);room=codeGen();isHost=true;
- try{
-  const ref=db.ref(roomPath());await ref.set({createdAt:firebase.database.ServerValue.TIMESTAMP,hostId:user.uid,settings:{rounds:7,category:"All",sound:true},players:{[user.uid]:{name:myName,isHost:true,joinedAt:firebase.database.ServerValue.TIMESTAMP}},state:{phase:"lobby",round:0,scores:{},used:[],answers:{},votes:{}}});
-  listenRoom();
- }catch(e){notify("Couldn't create room: "+e.message);}
-}
-async function joinRoom(){
- if(!requireReady())return;myName=cleanName($("name").value);room=($("roomCode").value||"").trim().toUpperCase();isHost=false;
- if(!/^[A-Z2-9]{5}$/.test(room)){notify("Enter a valid 5-character room code.");return;}
- try{
-  const ref=db.ref(roomPath()),snap=await ref.once("value");
-  if(!snap.exists()){notify("That room doesn't exist. Check the code.");return;}
-  const data=snap.val();if(data.state?.phase!=="lobby"){notify("That game has already started.");return;}
-  await ref.child("players/"+user.uid).set({name:myName,isHost:false,joinedAt:firebase.database.ServerValue.TIMESTAMP});
-  listenRoom();
- }catch(e){notify("Couldn't join: "+e.message);}
-}
-function renderPlayers(players){
- const arr=Object.entries(players);$("playerCount").textContent=arr.length;
- $("playerList").innerHTML="";
- arr.forEach(([id,p])=>{const li=document.createElement("li"),left=document.createElement("span"),right=document.createElement("span");left.textContent=p.name+(id===user.uid?" (you)":"");right.innerHTML=p.isHost?'<span class="hosttag">HOST ★</span>':"";li.append(left,right);$("playerList").append(li);});
- $("hostSettings").classList.toggle("hidden",!isHost);
- $("lobbyMessage").textContent=arr.length<2?"Invite at least one more player.":"Everyone's in. Host can start when ready.";
- $("start").disabled=arr.length<2;
-}
-function chooseDeck(settings,custom){let pool=[...BANK,...(custom||[])];if(settings.category&&settings.category!=="All")pool=pool.filter(p=>p.category===settings.category);return pool;}
-async function addCustom(){
- if(!isHost)return;const answer=prompt("Enter the full famous phrase or answer:");if(!answer?.trim())return;const initials=prompt("Enter the initials clue (example: I. L. Y.):");if(!initials?.trim())return;const category=prompt("Category? Movie, Song, Quote, Bible, Sports or General","General")||"General";const item={id:"c"+Date.now(),category,answer:answer.trim().slice(0,120),initials:initials.trim().slice(0,100)};localCustom.push(item);notify("Custom phrase added for this host's game.");}
-async function startGame(){
- if(!isHost)return;const settings={rounds:Number($("rounds").value)||7,category:$("categoryPick").value,sound:$("soundOn").checked};const deck=chooseDeck(settings,localCustom);
- if(deck.length<Number(settings.rounds)){notify("Not enough phrases in that category for this many rounds.");return;}
- const order=shuffle(deck).slice(0,settings.rounds).map(p=>p.id);
- const phraseMap={};deck.forEach(p=>phraseMap[p.id]=p);
- const customObj={};localCustom.forEach(p=>customObj[p.id]=p);
- await roomRef.update({settings,phraseMap:{...phraseMap},customPhrases:customObj});
- const players=(await playersRef.once("value")).val()||{},scores={};Object.keys(players).forEach(id=>scores[id]=0);
- await stateRef.set({phase:"solve",round:1,rounds:settings.rounds,order,used:[],scores,answers:{},votes:{},deadline:Date.now()+30000,doubleRound:Math.ceil(Math.random()*settings.rounds)});
- sound=settings.sound;notify("Game on!");}
-function currentPhrase(st){const id=st.order?.[st.round-1];return roomRef.child("phraseMap/"+id).once("value");}
-function getPhrase(st){const id=st.order?.[st.round-1];return roomDataPhrase[id]||null;}
-let roomDataPhrase={};
-async function renderState(st){
- if(st.phase==="lobby"){screen("lobby");return;}
- if(st.phase==="final"){screen("final");renderFinal(st);return;}
- screen("game");$("roundNo").textContent=st.round;$("roundTotal").textContent=st.rounds||7;
- const snap=await roomRef.child("phraseMap").once("value");roomDataPhrase=snap.val()||{};
- const phrase=getPhrase(st);if(!phrase){notify("Phrase data missing. Please start a new room.");return;}
- $("category").textContent=phrase.category.toUpperCase();$("clue").textContent=phrase.initials;
- $("roundBadge").textContent=st.round===st.doubleRound?"⚡ DOUBLE POINTS ROUND":"ROUND "+st.round;
- ["solveArea","voteArea","resultsArea"].forEach(id=>$(id).classList.add("hidden"));
- if(st.phase==="solve"){
-  $("solveArea").classList.remove("hidden");const mine=st.answers?.[user.uid];
-  $("answer").disabled=!!mine;$("submit").disabled=!!mine;$("solveMessage").textContent=mine?"Answer locked in. Waiting for everyone…":"";
-  if(st.round!==lastRound||lastPhase!==st.phase){$("answer").value="";lastRound=st.round;}
-  startCountdown(st.deadline,"solve",st);if(isHost)checkPhaseComplete(st);
- }else if(st.phase==="vote"){
-  $("voteArea").classList.remove("hidden");renderVotes(st);startCountdown(st.voteDeadline,"vote",st);if(isHost)checkPhaseComplete(st);
- }else if(st.phase==="results"){
-  $("resultsArea").classList.remove("hidden");renderRoundResults(st,phrase);
-  $("next").classList.toggle("hidden",!isHost);$("waitingNext").textContent=isHost?"Ready? Start the next round.":"Waiting for the host…";
- }
- lastPhase=st.phase;
-}
-async function checkPhaseComplete(st){
- try{
-  const players=(await playersRef.once("value")).val()||{};
-  const latest=(await stateRef.once("value")).val();
-  if(!latest||latest.phase!==st.phase)return;
-  const ids=Object.keys(players),answers=latest.answers||{},votes=latest.votes||{};
-  if(st.phase==="solve"&&ids.length&&ids.every(id=>answers[id])){
-    const wrong=Object.values(answers).filter(a=>!a.isCorrect).length;
-    if(wrong>=2)await stateRef.transaction(cur=>cur&&cur.phase==="solve"?{...cur,phase:"vote",voteDeadline:Date.now()+15000,votes:{}}:cur);
-    else await finishRound();
-  }else if(st.phase==="vote"&&ids.length&&ids.every(id=>votes[id]))await finishRound();
- }catch(e){console.error("Phase check failed",e);}
-}
-function startCountdown(deadline,phase,st){
- clearInterval(timerHandle);function tick(){const left=Math.max(0,Math.ceil(((deadline||Date.now())-Date.now())/1000));if(phase==="solve"){$("timer").textContent=left;$("timer").classList.toggle("urgent",left<=8);$("timeBar").style.width=(left/30*100)+"%";}else $("voteClock").textContent="Voting closes in "+left+"s";
- if(left<=0){clearInterval(timerHandle);if(isHost)advanceExpired(phase,st);}}
- tick();timerHandle=setInterval(tick,250);
-}
-async function submitAnswer(auto=false){
- const st=(await stateRef.once("value")).val();if(!st||st.phase!=="solve"||st.answers?.[user.uid])return;
- const text=$("answer").value.trim().slice(0,120);if(!text&&!auto){notify("Write an answer first!");return;}
- const phrase=getPhrase(st);const correct=!!text&&norm(text)===norm(phrase.answer);
- const answer={text:text||"(time ran out)",isCorrect:correct,name:myName,submittedAt:Date.now()};
- const result=await stateRef.child("answers/"+user.uid).transaction(current=>current||answer);
- if(result.committed){$("answer").disabled=true;$("submit").disabled=true;$("solveMessage").textContent="Locked in! Waiting…";soundFx("submit");if(correct)notify("Nailed it!");}
-}
-async function advanceExpired(phase,observed){
- const latest=(await stateRef.once("value")).val();if(!latest||latest.phase!==phase)return;
- if(phase==="solve"){
-  const players=(await playersRef.once("value")).val()||{},answers=latest.answers||{};
-  const missing=Object.keys(players).filter(id=>!answers[id]);
-  for(const id of missing){await stateRef.child("answers/"+id).transaction(v=>v||{text:"(no answer)",isCorrect:false,name:players[id].name||"Player",submittedAt:Date.now()});}
-  const wrong=Object.values((await stateRef.child("answers").once("value")).val()||{}).filter(a=>!a.isCorrect);
-  if(wrong.length>=2)await stateRef.transaction(s=>s&&s.phase==="solve"?{...s,phase:"vote",voteDeadline:Date.now()+15000,votes:{}}:s);
-  else await finishRound();
- }else if(phase==="vote")await finishRound();
-}
-async function renderVotes(st){
- const all=st.answers||{},wrong=Object.entries(all).filter(([id,a])=>!a.isCorrect),mine=st.votes?.[user.uid];$("voteList").innerHTML="";
- const players=(await playersRef.once("value")).val()||{};
- shuffle(wrong).forEach(([pid,a],i)=>{const row=document.createElement("div"),txt=document.createElement("strong"),btn=document.createElement("button");row.className="answer";txt.textContent=a.text;row.append(txt);if(!mine&&pid!==user.uid){btn.textContent="Vote";btn.onclick=()=>castVote(pid);btn.style.width="auto";row.append(btn);}else if(mine===pid){const b=document.createElement("span");b.className="pill";b.textContent="YOUR VOTE";row.append(b);}else if(pid===user.uid){const b=document.createElement("span");b.className="tiny";b.textContent="Your answer";row.append(b);} $("voteList").append(row);});
- $("voteMessage").textContent=mine?"Vote recorded. The reveal is coming…":"Pick your favorite. Your own answer is off-limits.";
- $("skipVote").disabled=!!mine;
-}
-async function castVote(pid){const st=(await stateRef.once("value")).val();if(st?.phase!=="vote"||st.votes?.[user.uid]||pid===user.uid||st.answers?.[pid]?.isCorrect)return;const r=await stateRef.child("votes/"+user.uid).transaction(v=>v||pid);if(r.committed){soundFx("vote");notify("Vote locked!");}}
-async function skipVote(){const st=(await stateRef.once("value")).val();if(st?.phase!=="vote"||st.votes?.[user.uid])return;await stateRef.child("votes/"+user.uid).transaction(v=>v||"skip");}
-async function finishRound(){
- const snap=await stateRef.once("value"),st=snap.val();if(!st||!["solve","vote"].includes(st.phase))return;
- const players=(await playersRef.once("value")).val()||{},answers=st.answers||{},votes=st.votes||{},scores={...(st.scores||{})};
- Object.keys(players).forEach(id=>scores[id]=scores[id]||0);
- const correct=Object.entries(answers).filter(([id,a])=>a.isCorrect).sort((a,b)=>a[1].submittedAt-b[1].submittedAt);
- const multiplier=st.round===st.doubleRound?2:1;
- correct.forEach(([id],i)=>scores[id]+=(100+(i===0?50:i===1?25:0))*multiplier);
- const counts={};Object.values(votes).forEach(v=>{if(v!=="skip")counts[v]=(counts[v]||0)+1;});
- const ranked=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
- ranked.forEach(([id],i)=>{if(i<3)scores[id]+=[50,25,10][i]*multiplier;});
- const result=await stateRef.transaction(current=>{
-  if(!current||!["solve","vote"].includes(current.phase))return;
-  const history=[...(current.roundHistory||[]),{round:current.round,answers,votes,ranked,correct:correct.map(x=>x[0])}];
-  return {...current,phase:"results",scores,roundHistory:history,lastRanked:ranked,lastAnswers:answers,lastCorrect:correct.map(x=>x[0]),lastMultiplier:multiplier};
- });
- if(result.committed){soundFx("win");}
-}
-function renderRoundResults(st,phrase){
- const root=$("roundResults");root.innerHTML="";
- const p=document.createElement("p");p.className="center hint";p.textContent="The phrase was: "+phrase.answer;root.append(p);
- const correct=st.lastCorrect||[];correct.forEach((id,i)=>{const a=st.lastAnswers[id],line=document.createElement("div");line.className="scoreline";const pts=(100+(i===0?50:i===1?25:0))*(st.lastMultiplier||1);line.textContent=(a?.name||"Player")+" got it! +"+pts;root.append(line);});
- (st.lastRanked||[]).slice(0,3).forEach(([id,votes],i)=>{const a=st.lastAnswers[id],line=document.createElement("div");line.className="scoreline";line.textContent=["🥇","🥈","🥉"][i]+" "+(a?.name||"Player")+' — "'+(a?.text||"")+'" ('+votes+" votes)";const pts=[50,25,10][i]*(st.lastMultiplier||1);const strong=document.createElement("strong");strong.textContent="+"+pts;line.append(strong);root.append(line);});
- if(!correct.length&&!st.lastRanked?.length){const x=document.createElement("p");x.className="center hint";x.textContent="A round of glorious chaos. No points this time.";root.append(x);}
-}
-async function nextRound(){
- if(!isHost)return;const st=(await stateRef.once("value")).val();if(!st||st.phase!=="results")return;
- if(st.round>=st.rounds){await stateRef.update({phase:"final"});return;}
- await stateRef.update({phase:"solve",round:st.round+1,answers:{},votes:{},deadline:Date.now()+30000,lastRanked:null,lastAnswers:null,lastCorrect:null});
-}
-async function renderFinal(st){
- const players=(await playersRef.once("value")).val()||{},entries=Object.entries(st.scores||{}).map(([id,score])=>({id,name:players[id]?.name||"Player",score})).sort((a,b)=>b.score-a.score);
- $("champion").textContent=entries.length?"🏆 "+entries[0].name+" wins!":"🏆 Game over!";
- $("finalScores").innerHTML="";entries.forEach((p,i)=>{const row=document.createElement("div");row.className="scoreline";const name=document.createElement("span"),score=document.createElement("strong");name.textContent=["🥇","🥈","🥉"][i]||`${i+1}.`+" "+p.name;score.textContent=p.score+" pts";row.append(name,score);$("finalScores").append(row);});
- const awards=$("awards");awards.innerHTML="<h3 class='center'>Bonus bragging rights</h3>";
- const stats={};entries.forEach(p=>stats[p.id]={name:p.name,votes:0,correct:0,wrong:0});
- (st.roundHistory||[]).forEach(round=>{
-  Object.entries(round.votes||{}).forEach(([voter,target])=>{if(target!=="skip"&&stats[target])stats[target].votes++;});
-  Object.entries(round.answers||{}).forEach(([id,a])=>{if(stats[id]){if(a.isCorrect)stats[id].correct++;else stats[id].wrong++;}});
- });
- const awardDefs=[["Crowd Favorite",x=>x.votes],["Fastest Thinker",x=>x.correct],["Most Creative Wrong Answers",x=>x.wrong]];
- awardDefs.forEach(([label,metric])=>{const winner=Object.values(stats).sort((a,b)=>metric(b)-metric(a))[0];if(winner&&metric(winner)>0){const line=document.createElement("p");line.className="hint center";line.textContent=label+": "+winner.name+" ("+metric(winner)+")";awards.append(line);}});
- confetti();soundFx("win");
-}
-async function rematch(){if(!isHost){notify("Ask the host to start the rematch.");return;}const players=(await playersRef.once("value")).val()||{},scores={};Object.keys(players).forEach(id=>scores[id]=0);const settings=(await roomRef.child("settings").once("value")).val()||{rounds:7,category:"All"};const deck=chooseDeck(settings,localCustom);if(deck.length<settings.rounds){notify("Not enough phrases.");return;}const order=shuffle(deck).slice(0,settings.rounds).map(p=>p.id);const map={};deck.forEach(p=>map[p.id]=p);await roomRef.update({phraseMap:map});await stateRef.set({phase:"solve",round:1,rounds:settings.rounds,order,scores,answers:{},votes:{},deadline:Date.now()+30000,doubleRound:Math.ceil(Math.random()*settings.rounds)});}
-async function leave(){if(roomRef){try{await playersRef.child(user.uid).remove();playersRef.off();stateRef.off();roomRef.off();}catch(e){}}clearInterval(timerHandle);room=null;isHost=false;roomDataPhrase={};screen("join");}
-$("createBtn").onclick=createRoom;$("joinBtn").onclick=joinRoom;$("start").onclick=startGame;$("submit").onclick=()=>submitAnswer(false);$("skipVote").onclick=skipVote;$("next").onclick=nextRound;$("leave").onclick=leave;$("copyCode").onclick=()=>navigator.clipboard?.writeText(room).then(()=>notify("Room code copied!")).catch(()=>notify("Room code: "+room));$("addCustom").onclick=addCustom;$("rematch").onclick=rematch;$("newRoom").onclick=leave;
-init();
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.log("Service worker:",e)));
-</script>
-</body></html>
+            <div class="footer">Wrong Answers Only • Be clever. Be quick. Be spectacularly wrong.</div>
+        </main>
+        <div id="toast" class="toast hidden"></div>
+        <script type="module" src="/src/main.ts"></script>
+    </body>
+</html>
