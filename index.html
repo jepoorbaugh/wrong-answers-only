@@ -261,7 +261,7 @@ async function nextRound(){
 async function renderFinal(st){
  const players=(await playersRef.once("value")).val()||{},entries=Object.entries(st.scores||{}).map(([id,score])=>({id,name:players[id]?.name||"Player",score})).sort((a,b)=>b.score-a.score);
  $("champion").textContent=entries.length?"🏆 "+entries[0].name+" wins!":"🏆 Game over!";
- $("finalScores").innerHTML="";entries.forEach((p,i)=>{const row=document.createElement("div");row.className="scoreline";const name=document.createElement("span"),score=document.createElement("strong");name.textContent=["🥇","🥈","🥉"][i]||`${i+1}.`+" "+p.name;score.textContent=p.score+" pts";row.append(name,score);$("finalScores").append(row);});
+ $("finalScores").innerHTML="";entries.forEach((p,i)=>{const row=document.createElement("div");row.className="scoreline";const name=document.createElement("span"),score=document.createElement("strong");name.textContent=(["🥇","🥈","🥉"][i] || `${i+1}.`) + " " + p.name;score.textContent=p.score+" pts";row.append(name,score);$("finalScores").append(row);});
  const awards=$("awards");awards.innerHTML="<h3 class='center'>Bonus bragging rights</h3>";
  const stats={};entries.forEach(p=>stats[p.id]={name:p.name,votes:0,correct:0,wrong:0});
  (st.roundHistory||[]).forEach(round=>{
