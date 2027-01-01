@@ -1,95 +1,33 @@
-# Wrong Answers Only — Version 2
+WRONG ANSWERS ONLY — VERSION 6
 
-## What is included
-- `index.html` — the game
-- `manifest.webmanifest`, `sw.js`, and app icons — installable PWA support
-- Firebase Realtime Database + anonymous sign-in multiplayer
-- 30-second answer timer, 15-second voting timer, one vote per player, no self-votes
-- 5/7/10/15 round choices, categories, custom host phrases, double-points round, live score recap, final leaderboard, end-game awards, rematch, sound effects and confetti
+UPDATE YOUR EXISTING NETLIFY SITE
+1. Extract this ZIP to a new folder. The folder must contain index.html, sw.js, the manifest and icons.
+2. Log in to your existing Netlify project and open Deploys.
+3. Drag the extracted folder into the manual deployment area. Do not create a new project.
+4. When the deploy is ready, open your usual game address. Refresh the page on every device. If an installed home-screen app still shows an old version, close and reopen it or try a private/incognito browser window.
+5. Check that the footer says V6. Create a fresh room; do not reuse an old V5 room. The Firebase web configuration from your supplied V5 file is preserved, so you should not need to set up Firebase again if V5 was working.
 
-## Before you start
-You need a free Google account and a Firebase project. This is a casual prototype for friends/family, not a cheat-proof commercial game. Do not put private information in room names or answers. Firebase client configuration is public by design; database security rules and Authentication are essential.
+HOW TO PLAY
+- One player creates a room and shares the 5-character code. Everyone else joins.
+- The host selects the game length and category. Every answer round lasts 40 seconds. The EASY / MEDIUM / HARD labels help players decide whether to solve the phrase or go creative.
+- Regular rounds show first letters generated from the stored answer. Submit one real or funny wrong answer.
+- Special rounds say WRONG ANSWERS ONLY and show a funny scenario plus 3–6 unrestricted initials. Invent a response to the scenario; aim for one word per letter. There is no correct answer. Five- and seven-round games contain 2 special rounds; ten- and fifteen-round games contain 4.
+- Vote for your favorite eligible wrong answer in 15 seconds. No self-voting and no skip button. If time expires without a vote, no vote is recorded. If there are no eligible alternatives for you, wait for the reveal. Empty submissions do not appear in voting.
+- Correct answer: 100 points. Creative votes: 100 for first, 50 for second, 25 for third. Only entries with votes earn creative points. Tied entries share placement and points (e.g., two tied for first each get 100; the next entry gets third-place points).
+- End-of-game bonuses: most total votes +100; most correct regular answers +75. Ties receive the full bonus; no bonus for a metric when its maximum is zero.
+- After the last recap, the host starts the finale. Each bonus is revealed, then players are revealed from last place to first. A joint winner is shown if scores are tied. The champion splash leads to the final leaderboard. The host can advance the synchronized presentation; any player can view the leaderboard immediately. The host can rematch from the final leaderboard.
+- The rules sheet on the join page explains the game. Custom regular phrases derive their initials automatically.
 
-## Step 1 — Create the Firebase project
-1. Go to https://console.firebase.google.com/ and sign in.
-2. Click **Add project**. Name it `wrong-answers-only` (or any name). You can turn Google Analytics off for this test.
-3. When the project is ready, click the **Web** icon (`</>`) to add a web app. Give it a nickname such as `Wrong Answers Only`. You do not need Firebase Hosting here.
-4. Firebase displays a `firebaseConfig` object. Keep this page open or copy the values somewhere temporarily.
+TEST CHECKLIST
+- Try a new 5-round Everything mixed room with at least 3 separate devices or browser profiles (use incognito when another player needs a separate Firebase identity).
+- Verify the game shows exactly two creative rounds, 40 seconds for each round, and 15 seconds for voting.
+- Try a correct guess, creative answer, voting, and allowing a vote to expire.
+- Compare totals at the recap and awards/leaderboard. Try a rematch.
+- Category-specific games require enough regular phrases in the selected category. If a category is too small, choose fewer rounds, Everything mixed, or add custom phrases.
 
-## Step 2 — Turn on Anonymous Authentication
-1. In Firebase, open **Build → Authentication**.
-2. Click **Get started**.
-3. Open **Sign-in method** (or **Sign-in providers**).
-4. Select **Anonymous**, enable it, and save.
-
-## Step 3 — Create the Realtime Database
-1. Open **Build → Realtime Database**.
-2. Click **Create Database**.
-3. Choose a location close to your players (for example, a US region).
-4. Choose **Start in locked mode**.
-5. After it is created, copy the database URL shown at the top. It looks like `https://YOUR-PROJECT-default-rtdb.firebaseio.com` or uses a regional `firebasedatabase.app` domain.
-
-## Step 4 — Add basic database rules
-1. In Realtime Database, open the **Rules** tab.
-2. Replace the rules with the following and click **Publish**:
-
-```json
-{
-  "rules": {
-    ".read": "auth != null",
-    ".write": "auth != null"
-  }
-}
-```
-
-Important: these are simple prototype rules so signed-in players can play. They do NOT prevent a determined player from tampering with game data or scores. Do not use this rule set for a public/commercial launch. A production game should use server-side Cloud Functions or another trusted backend to validate host actions, submissions, voting, and scoring, plus per-room membership rules and rate limits.
-
-## Step 5 — Put your Firebase config into the game
-1. Open `index.html` in a plain text editor (Notepad on Windows, TextEdit in plain-text mode, or VS Code).
-2. Find the block near the top of the script that starts `const firebaseConfig = {`.
-3. Replace the four `PASTE_...` values with your actual `apiKey`, `authDomain`, `databaseURL`, `projectId`, and `appId` values from your Firebase web app and Realtime Database.
-4. Save the file. Do not add quotation marks around the whole object; keep the existing format.
-
-Example shape (your values will be different):
-```js
-const firebaseConfig = {
-  apiKey: "AIza...",
-  authDomain: "my-project.firebaseapp.com",
-  databaseURL: "https://my-project-default-rtdb.firebaseio.com",
-  projectId: "my-project",
-  appId: "1:123456:web:abcdef"
-};
-```
-
-## Step 6 — Put the game online (easiest beginner route: Netlify Drop)
-1. Unzip this download on your computer.
-2. Open https://app.netlify.com/drop in your browser.
-3. Sign up or sign in to Netlify.
-4. Drag the **whole `wrong_answers_only_v2` folder** onto the Netlify Drop area. Do not drag only `index.html`; the manifest, service worker and icons must go too.
-5. Netlify gives you a web address ending in `netlify.app`. Open it on your phone and computer.
-6. Share that link with friends. One person taps **Create a room**, shares the five-character code, and everyone else enters their name and code and taps **Join room**.
-
-The site must be served over HTTPS for anonymous auth and service workers. Netlify provides HTTPS automatically. If you edit the game later, drag the updated folder to your Netlify site again to redeploy.
-
-## Step 7 — Test it with two devices
-1. Open the game on your phone and create a room.
-2. Open the same web address on another phone, tablet, or computer (a private/incognito tab is useful) and join with the code.
-3. Start the game. Test submitting a correct answer, a wrong answer, skipping a vote, waiting for the timer, and playing a rematch.
-4. If you see **Setup needed**, the Firebase config was not replaced correctly.
-5. If you see a Firebase permission error, check that Anonymous sign-in is enabled and the Realtime Database rules were published.
-
-## How to play
-- Host creates a room and chooses rounds and a category.
-- Players have 30 seconds to solve the initials.
-- If there are at least two wrong answers, players get 15 seconds to vote for the funniest wrong answer. You cannot vote for your own.
-- Correct answers earn 100 points; fastest and second-fastest correct answers earn speed bonuses.
-- The funniest answers earn 50/25/10 points.
-- One randomly selected round is double points.
-- Host advances rounds; final leaderboard and confetti appear at the end.
-
-## Notes / current limitations
-- This is a first playable version, not a commercial-grade backend. The room host's browser advances timed phases; if the host disconnects at a critical moment, the game may pause until they reconnect. Rejoin as host is not yet automatic. Rounds advance immediately when everyone has submitted/voted, or automatically when the timer expires.
-- The game uses a shared client-readable phrase bank. This is fine for a casual party game but not for competitive anti-cheat play.
-- Custom phrases are currently held by the host's browser for that session and are not persisted after refresh.
-- Sound uses browser audio and may begin only after the player interacts with the page.
-- PWA offline caching stores the shell, but multiplayer still requires an internet connection.
+NOTES
+- Existing Firebase config is unchanged; do not replace it with placeholder values. If you ever move to a new Firebase project, use its web config including the exact Realtime Database URL and enable Anonymous Authentication. Your Firebase console may also need the Netlify domain authorized.
+- This is a casual prototype, not a secure public/commercial game. Firebase database rules must restrict access appropriately and public launch needs trusted back-end validation of answers, votes and scores. If you are still using the old permissive prototype rules, authenticated users could read or alter room data. No production security-rule changes were made in V6.
+- The host browser advances timed gameplay. Keep the host connected and the game tab open. Host migration/rejoining mid-match is not implemented. Internet access is required.
+- The phrase bank is client-readable. Existing phrase wording and categories were retained from V5; new scenarios are original prompts. Difficulty labels are estimates based on phrase length and word count, not play-tested ratings. No exact creative initials enforcement: players vote on creativity.
+- All players should refresh to V6 before creating or joining a new room.
