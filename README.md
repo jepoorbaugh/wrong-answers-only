@@ -1,4 +1,4 @@
-# Wrong Answers Only — Version 2
+# Wrong Answers Only
 
 ## What is included
 - `index.html` — the game

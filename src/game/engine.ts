@@ -58,7 +58,7 @@ export class GameEngine {
 
   validateRoomCode(raw: string): string | null {
     const code = (raw || "").trim().toUpperCase();
-    return /^[A-Z2-9]{5}$/.test(code) ? code : null;
+    return /^[A-HJ-NP-Z2-9]{5}$/.test(code) ? code : null;
   }
 
   shuffle<T>(items: readonly T[]): T[] {
