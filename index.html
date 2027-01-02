@@ -1,1149 +1,190 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#171326">
-<meta name="description" content="A chaotic multiplayer party game. Guess the famous phrase, then vote for the funniest wrong answer.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<title>Wrong Answers Only</title>
-<style>
-:root{--bg:#100e19;--panel:#1b1828;--panel2:#262238;--ink:#fbf9ff;--muted:#b7b1c9;--purple:#9274ff;--pink:#ff6ba6;--mint:#66e6b4;--gold:#ffd166;--red:#ff657a;--line:#39334d}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#30204c 0,transparent 38%),radial-gradient(ellipse at 100% 20%,#3a1e3b 0,transparent 30%),var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:20px 14px 50px}
-main{width:min(100%,650px);margin:auto}header{text-align:center;margin:8px 0 20px}h1{font-size:clamp(2rem,8vw,3.2rem);line-height:1.02;letter-spacing:-.06em;margin:0;background:linear-gradient(90deg,var(--purple),var(--pink),var(--gold));color:transparent;background-clip:text}header p{color:var(--muted);margin:10px 0 0}.panel{background:linear-gradient(150deg,rgba(39,34,57,.97),rgba(25,22,37,.98));border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,28px);box-shadow:0 18px 55px #0006;margin:14px 0}.hidden{display:none!important}.center{text-align:center}.muted,.hint{color:var(--muted)}.hint{font-size:.88rem}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;color:var(--muted);font-weight:800}.roomcode{font-size:2rem;letter-spacing:.18em;font-weight:900;color:var(--gold)}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:13px;background:#13111d;color:var(--ink);padding:14px;font:inherit;margin:6px 0}textarea{resize:vertical;min-height:76px}button{border:0;border-radius:14px;padding:14px 17px;font:inherit;font-weight:800;color:#fff;background:linear-gradient(110deg,#795cf0,#a35de9);cursor:pointer;transition:transform .12s,filter .12s;width:100%;margin:6px 0;box-shadow:0 6px 18px #0003}button:hover{filter:brightness(1.1);transform:translateY(-1px)}button:active{transform:scale(.985)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.secondary{background:#373149;box-shadow:none}.mint{background:linear-gradient(110deg,#40c995,#72e6b7);color:#10251e}.pink{background:linear-gradient(110deg,#e84e91,#ff82ad)}.gold{background:linear-gradient(110deg,#d89c25,#ffdc78);color:#352300}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.pill{display:inline-flex;padding:5px 10px;border-radius:99px;background:#39314f;color:#ddd4ff;font-size:.75rem;font-weight:800}.players{list-style:none;padding:0;margin:12px 0}.players li,.scoreline,.answer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;margin:7px 0;border-radius:13px;background:#282438}.players li span:first-child,.answer strong{overflow-wrap:anywhere}.hosttag{color:var(--gold);font-size:.7rem;font-weight:900}.timer{font-size:4rem;line-height:1.05;font-weight:950;letter-spacing:-.06em;color:var(--pink);margin:12px 0}.timer.urgent{color:var(--red);animation:pulse .55s infinite alternate}@keyframes pulse{to{transform:scale(1.06);text-shadow:0 0 24px #ff657a99}}.phrase{font-size:clamp(1.45rem,5vw,2.1rem);font-weight:900;line-height:1.25;margin:16px 0;color:#d8ccff}.answer{background:#302a42}.answer button{width:auto;margin:0;padding:9px 14px}.scoreline strong{color:var(--gold)}.progress{height:8px;background:#373149;border-radius:9px;overflow:hidden}.progress>div{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width .2s}.tiny{font-size:.78rem;color:var(--muted)}.sectiontitle{margin:4px 0 12px}.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#f8f4ff;color:#211a32;padding:12px 18px;border-radius:12px;font-weight:800;box-shadow:0 10px 30px #0008;z-index:20;max-width:90%;text-align:center}.winner{font-size:2rem;color:var(--gold);font-weight:950}.confetti{position:fixed;top:-20px;width:9px;height:14px;z-index:10;pointer-events:none;animation:fall 2.8s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.1}}.toggle{display:flex;gap:8px;align-items:center;margin:8px 0;color:var(--muted);font-size:.9rem}.toggle input{width:auto;margin:0}.footer{text-align:center;color:#8f879f;font-size:.78rem;margin:22px 0}.danger{color:#ff9aaa}.tagrow{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}.category-label{font-size:1.25rem;font-weight:950;letter-spacing:.04em;color:var(--gold);margin-top:4px}.difficulty-label{font-size:.95rem;font-weight:800;color:var(--mint);margin-top:2px}.ruleslist{padding-left:22px}.ruleslist li{margin:12px 0}.ruleslist strong{color:var(--gold)}.answer-reveal{padding:18px;border:2px solid var(--mint);border-radius:16px;background:#15382f;text-align:center;margin:12px 0 18px;font-size:1.05rem}.answer-reveal strong{display:block;color:var(--mint);font-size:.9rem;letter-spacing:.08em;margin-bottom:8px}.correct-phrase{font-size:1.5rem;font-weight:950;color:#fff}.bonusline{padding:10px;border-radius:12px;background:#332b46;color:var(--gold);text-align:center;font-weight:850}
+    <head>
+        <link rel="stylesheet" href="style.css" />
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+        <meta name="theme-color" content="#171326" />
+        <meta
+            name="description"
+            content="A chaotic multiplayer party game. Guess the famous phrase, then vote for the funniest wrong answer."
+        />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <link rel="icon" href="/icon-192.png" />
+        <title>Wrong Answers Only</title>
+    </head>
+    <body>
+        <main>
+            <header>
+                <h1>Wrong Answers Only</h1>
+                <p>Know the phrase. Ruin it beautifully. Win glory.</p>
+            </header>
 
-.category-label{font-size:clamp(1.2rem,5vw,1.75rem);line-height:1.13;letter-spacing:0}
-.difficulty-label{font-size:1rem;text-transform:uppercase;line-height:1.35}
-.difficulty-label[data-level="Easy"]{color:var(--mint)}.difficulty-label[data-level="Medium"]{color:var(--gold)}.difficulty-label[data-level="Hard"]{color:#ff9aaa}
-#game.creative #category{color:var(--gold);font-size:clamp(1.3rem,6vw,2rem)}
-#game.creative #roundBadge{color:#352300;background:var(--gold)}
-#game.creative #clue{font-size:clamp(2rem,9vw,3.1rem);letter-spacing:.10em;color:var(--mint);margin:12px 0 18px}
-.creative-prompt{border:1px solid #9d7743;border-radius:18px;background:linear-gradient(135deg,#3e2b39,#302238);text-align:center;padding:18px 14px;margin:18px 0 10px}
-#scenario{font-size:clamp(1.25rem,5.3vw,1.8rem);line-height:1.2;font-weight:850;overflow-wrap:anywhere;color:#fff}
-.creative-prompt p{font-size:.9rem;color:#f4d69b;margin:10px 0 0}.vote-clock{color:var(--gold);font-size:1.2rem;font-weight:800;margin:14px 0}
-.answer button{flex-shrink:0}.scoreline span{min-width:0;overflow-wrap:anywhere}.scoreline strong{white-space:nowrap}
-.correct-phrase{font-size:clamp(1.5rem,6vw,2.25rem);line-height:1.25}
-.finale-card{position:relative;min-height:340px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#59408a,#211a36 65%);border:1px solid #65508c;border-radius:20px;margin:15px 0;padding:24px 12px}
-.finale-card.reveal{animation:reveal .48s cubic-bezier(.2,.7,.2,1) both}
-@keyframes reveal{from{opacity:.2;transform:translateY(12px) scale(.95)}to{opacity:1;transform:none}}
-.finale-card.champion-card{background:radial-gradient(ellipse at 50% 15%,#68502d,#291e31 70%);border:2px solid var(--gold);box-shadow:0 0 34px #ffd16644}
-.finale-icon{font-size:clamp(2.6rem,12vw,4.3rem);line-height:1}.finale-title{color:var(--gold);font-size:clamp(1rem,4.5vw,1.3rem);letter-spacing:.06em;text-transform:uppercase;font-weight:950}
-.finale-name{font-size:clamp(1.65rem,8vw,3.3rem);line-height:1.05;letter-spacing:-.035em;font-weight:950;overflow-wrap:anywhere;max-width:100%}
-.finale-points{font-size:clamp(1.6rem,7vw,2.7rem);font-weight:900;color:var(--mint);font-variant-numeric:tabular-nums}
-#finaleDetail{margin:0}.finale .progress>div{background:linear-gradient(90deg,var(--gold),var(--pink))}
-@media(max-width:360px){.panel{padding:16px}.row{gap:6px}.pill{font-size:.65rem}.answer{padding:10px;gap:7px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.confetti{display:none}}
+            <section id="join" class="panel">
+                <h2 class="sectiontitle">Let's play.</h2>
+                <input id="name" maxlength="14" placeholder="Your name" autocomplete="nickname" />
+                <div class="row">
+                    <input id="roomCode" maxlength="5" placeholder="Room code" autocapitalize="characters" />
+                    <button id="joinBtn" class="secondary">Join room</button>
+                </div>
+                <button id="createBtn" class="mint">Create a room</button>
+                <p class="hint center">
+                    One person creates a room and shares the 5-character code. Everyone plays on their own phone.
+                </p>
+                <button id="showRules" class="secondary">How to play — read the rules</button>
+                <p id="connection" class="tiny center">Connecting…</p>
+            </section>
 
-</style>
-</head>
-<body><main>
-<header><h1>Wrong Answers Only</h1><p>Know the phrase. Ruin it beautifully. Win glory.</p></header>
+            <section id="rules" class="panel hidden">
+                <h2 class="sectiontitle">How to play</h2>
+                <ol class="ruleslist">
+                    <li>
+                        <strong>Join a team.</strong> One player creates a room and shares the five-character code.
+                        Everyone else joins with that code.
+                    </li>
+                    <li>
+                        <strong>Read the clue.</strong> In a regular round, the clue shows the first letter of every
+                        word in a famous phrase. The category gives you a hint and the EASY, MEDIUM or HARD label tells
+                        you how challenging it is. Every answer round lasts <strong>40 seconds</strong>.
+                    </li>
+                    <li>
+                        <strong>Lock in your answer.</strong> Submit one answer before time runs out. Try the real
+                        phrase, or make up a funny answer that fits the initials. If a clue is hard, go creative right
+                        away.
+                    </li>
+                    <li>
+                        <strong>Vote for the funniest wrong answer.</strong> You have 15 seconds to vote for your
+                        favorite eligible wrong answer. You cannot vote for yourself. If you run out of time, no vote is
+                        counted.
+                    </li>
+                    <li>
+                        <strong>Creative round!</strong> Some rounds are clearly marked “WRONG ANSWERS ONLY.” Read the
+                        funny scenario and invent a response using the displayed initials. Each letter starts a word; no
+                        words are predetermined. There is no correct answer. Short games have 2 creative rounds; longer
+                        games have 4.
+                    </li>
+                    <li>
+                        <strong>Earn points.</strong> A correct regular answer earns 100 points. Creative voting earns
+                        100 for first, 50 for second, and 25 for third. Tied players share the same placement and
+                        points; the next placement is skipped as appropriate. Only answers that receive votes earn
+                        creative points.
+                    </li>
+                    <li>
+                        <strong>Final bonuses.</strong> At the end, the player with the most votes across the game gets
+                        100 bonus points. The player with the most correct regular answers gets 75 bonus points. Ties
+                        receive the same bonus; no bonus is awarded if nobody earned any votes or correct answers. Watch
+                        the awards and standings reveal to see who wins!
+                    </li>
+                </ol>
+                <p class="hint">Be funny, be kind, and don't take the answers too seriously. The host starts each round.</p>
+                <button id="backFromRules" class="mint">Back to join / create a team</button>
+            </section>
 
-<section id="join" class="panel">
-  <h2 class="sectiontitle">Let's play.</h2>
-  <input id="name" maxlength="14" placeholder="Your name" autocomplete="nickname">
-  <div class="row"><input id="roomCode" maxlength="5" placeholder="Room code" autocapitalize="characters"><button id="joinBtn" class="secondary">Join room</button></div>
-  <button id="createBtn" class="mint">Create a room</button>
-  <p class="hint center">One person creates a room and shares the 5-character code. Everyone plays on their own phone.</p>
-  <button id="showRules" class="secondary">How to play — read the rules</button>
-  <p id="connection" class="tiny center">Connecting…</p>
-</section>
+            <section id="lobby" class="panel hidden">
+                <div class="center">
+                    <div class="eyebrow">Your room code</div>
+                    <div id="roomDisplay" class="roomcode">-----</div>
+                    <button id="copyCode" class="secondary">Copy invite code</button>
+                </div>
+                <h3>Players <span id="playerCount" class="pill">0</span></h3>
+                <ul id="playerList" class="players"></ul>
+                <div id="hostSettings" class="hidden">
+                    <label class="hint" for="rounds">Rounds</label>
+                    <select id="rounds">
+                        <option>5</option>
+                        <option selected>7</option>
+                        <option>10</option>
+                        <option>15</option>
+                    </select>
+                    <label class="hint" for="categoryPick">Categories</label>
+                    <select id="categoryPick">
+                        <option value="All">Everything mixed</option>
+                        <option value="Movie">Movies &amp; TV</option>
+                        <option value="Song">Music</option>
+                        <option value="Quote">Famous sayings</option>
+                        <option value="Bible">Bible</option>
+                        <option value="Sports">Sports</option>
+                        <option value="General">General knowledge</option>
+                    </select>
+                    <label class="toggle"><input id="soundOn" type="checkbox" checked /> Sound effects</label>
+                    <button id="addCustom" class="secondary">Add a custom phrase</button>
+                    <p class="tiny">
+                        Custom phrases are added to this room's game. Enter the full answer; initials are generated
+                        automatically.
+                    </p>
+                    <button id="start" class="mint">Start the chaos!</button>
+                </div>
+                <p id="lobbyMessage" class="hint center">Waiting for the host to start…</p>
+                <button id="leave" class="secondary">Leave room</button>
+            </section>
 
-<section id="rules" class="panel hidden">
-  <h2 class="sectiontitle">How to play</h2>
-  <ol class="ruleslist">
-    <li><strong>Join a team.</strong> One player creates a room and shares the five-character code. Everyone else joins with that code.</li>
-    <li><strong>Read the clue.</strong> In a regular round, the clue shows the first letter of every word in a famous phrase. The category gives you a hint and the EASY, MEDIUM or HARD label tells you how challenging it is. Every answer round lasts <strong>40 seconds</strong>.</li>
-    <li><strong>Lock in your answer.</strong> Submit one answer before time runs out. Try the real phrase, or make up a funny answer that fits the initials. If a clue is hard, go creative right away.</li>
-    <li><strong>Vote for the funniest wrong answer.</strong> You have 15 seconds to vote for your favorite eligible wrong answer. You cannot vote for yourself. If you run out of time, no vote is counted.</li>
-    <li><strong>Creative round!</strong> Some rounds are clearly marked “WRONG ANSWERS ONLY.” Read the funny scenario and invent a response using the displayed initials. Each letter starts a word; no words are predetermined. There is no correct answer. Short games have 2 creative rounds; longer games have 4.</li>
-    <li><strong>Earn points.</strong> A correct regular answer earns 100 points. Creative voting earns 100 for first, 50 for second, and 25 for third. Tied players share the same placement and points; the next placement is skipped as appropriate. Only answers that receive votes earn creative points.</li>
-    <li><strong>Final bonuses.</strong> At the end, the player with the most votes across the game gets 100 bonus points. The player with the most correct regular answers gets 75 bonus points. Ties receive the same bonus; no bonus is awarded if nobody earned any votes or correct answers. Watch the awards and standings reveal to see who wins!</li>
-  </ol>
-  <p class="hint">Be funny, be kind, and don't take the answers too seriously. The host starts each round.</p>
-  <button id="backFromRules" class="mint">Back to join / create a team</button>
-</section>
+            <section id="game" class="panel hidden">
+                <div class="row">
+                    <div>
+                        <div class="eyebrow">Round <span id="roundNo">1</span> / <span id="roundTotal">7</span></div>
+                        <div id="category" class="category-label"></div>
+                        <div id="difficulty" class="difficulty-label"></div>
+                    </div>
+                    <div class="center"><span id="roundBadge" class="pill">REGULAR ROUND</span></div>
+                </div>
+                <div id="creativePrompt" class="creative-prompt hidden">
+                    <div id="scenario"></div>
+                    <p>Make up a funny answer using these initials:</p>
+                </div>
+                <div class="phrase center" id="clue"></div>
+                <div id="solveArea">
+                    <div id="timer" class="timer center">40</div>
+                    <div class="progress"><div id="timeBar" style="width: 100%"></div></div>
+                    <textarea id="answer" maxlength="120" placeholder="Type what you think the phrase is…"></textarea>
+                    <button id="submit" class="mint">Lock in my answer</button>
+                    <p id="solveMessage" class="hint center"></p>
+                </div>
+                <div id="voteArea" class="hidden">
+                    <h3 class="center">Vote for the funniest wrong answer 😂</h3>
+                    <p class="hint center">Answers are anonymous. No voting for yourself.</p>
+                    <div id="voteList"></div>
+                    <p id="voteMessage" class="hint center"></p>
+                    <div class="vote-clock center" id="voteClock" aria-live="off"></div>
+                </div>
+                <div id="resultsArea" class="hidden">
+                    <h3 class="center">Round recap</h3>
+                    <div id="roundResults"></div>
+                    <button id="next" class="mint hidden">Next round</button>
+                    <p id="waitingNext" class="hint center"></p>
+                </div>
+            </section>
 
-<section id="lobby" class="panel hidden">
-  <div class="center"><div class="eyebrow">Your room code</div><div id="roomDisplay" class="roomcode">-----</div><button id="copyCode" class="secondary">Copy invite code</button></div>
-  <h3>Players <span id="playerCount" class="pill">0</span></h3><ul id="playerList" class="players"></ul>
-  <div id="hostSettings" class="hidden">
-    <label class="hint" for="rounds">Rounds</label><select id="rounds"><option>5</option><option selected>7</option><option>10</option><option>15</option></select>
-    <label class="hint" for="categoryPick">Categories</label><select id="categoryPick"><option value="All">Everything mixed</option><option value="Movie">Movies & TV</option><option value="Song">Music</option><option value="Quote">Famous sayings</option><option value="Bible">Bible</option><option value="Sports">Sports</option><option value="General">General knowledge</option></select>
-    <label class="toggle"><input id="soundOn" type="checkbox" checked> Sound effects</label>
-    <button id="addCustom" class="secondary">Add a custom phrase</button>
-    <p class="tiny">Custom phrases are added to this room's game. Enter the full answer; initials are generated automatically.</p>
-    <button id="start" class="mint">Start the chaos!</button>
-  </div>
-  <p id="lobbyMessage" class="hint center">Waiting for the host to start…</p>
-  <button id="leave" class="secondary">Leave room</button>
-</section>
+            <section id="final" class="panel hidden">
+                <div id="finale" class="finale center hidden" aria-live="polite">
+                    <div class="eyebrow" id="finaleStage">The awards</div>
+                    <div id="finaleCard" class="finale-card">
+                        <div id="finaleIcon" class="finale-icon"></div>
+                        <div id="finaleTitle" class="finale-title"></div>
+                        <div id="finaleName" class="finale-name"></div>
+                        <div id="finalePoints" class="finale-points"></div>
+                        <p id="finaleDetail" class="hint"></p>
+                    </div>
+                    <div class="progress"><div id="finaleBar" style="width: 0%"></div></div>
+                    <p id="finaleProgress" class="tiny"></p>
+                    <button id="advanceFinale" class="gold hidden">Next reveal</button>
+                    <button id="viewLeaderboard" class="secondary">View full leaderboard</button>
+                </div>
+                <div id="leaderboard" class="hidden">
+                    <div class="center">
+                        <div class="eyebrow">That's a wrap</div>
+                        <div class="winner" id="champion">🏆 Champion!</div>
+                        <h2>Final leaderboard</h2>
+                    </div>
+                    <div id="finalScores"></div>
+                    <div id="awards"></div>
+                    <button id="rematch" class="mint">Rematch with this crew</button>
+                    <button id="newRoom" class="secondary">Start a new room</button>
+                </div>
+            </section>
 
-<section id="game" class="panel hidden">
-  <div class="row"><div><div class="eyebrow">Round <span id="roundNo">1</span> / <span id="roundTotal">7</span></div><div id="category" class="category-label"></div><div id="difficulty" class="difficulty-label"></div></div><div class="center"><span id="roundBadge" class="pill">NORMAL ROUND</span></div></div>
-  <div id="creativePrompt" class="creative-prompt hidden"><div id="scenario"></div><p>Make up a funny answer using these initials:</p></div>
-  <div class="phrase center" id="clue"></div>
-  <div id="solveArea">
-    <div id="timer" class="timer center">40</div><div class="progress"><div id="timeBar" style="width:100%"></div></div>
-    <textarea id="answer" maxlength="120" placeholder="Type what you think the phrase is…"></textarea>
-    <button id="submit" class="mint">Lock in my answer</button><p id="solveMessage" class="hint center"></p>
-  </div>
-  <div id="voteArea" class="hidden">
-    <h3 class="center">Vote for the funniest wrong answer 😂</h3><p class="hint center">Answers are anonymous. No voting for yourself.</p><div id="voteList"></div><p id="voteMessage" class="hint center"></p><div class="vote-clock center" id="voteClock" aria-live="off"></div>
-  </div>
-  <div id="resultsArea" class="hidden">
-    <h3 class="center">Round recap</h3><div id="roundResults"></div><button id="next" class="mint hidden">Next round</button><p id="waitingNext" class="hint center"></p>
-  </div>
-</section>
-
-<section id="final" class="panel hidden">
-  <div id="finale" class="finale center hidden" aria-live="polite">
-    <div class="eyebrow" id="finaleStage">The awards</div>
-    <div id="finaleCard" class="finale-card">
-      <div id="finaleIcon" class="finale-icon"></div>
-      <div id="finaleTitle" class="finale-title"></div>
-      <div id="finaleName" class="finale-name"></div>
-      <div id="finalePoints" class="finale-points"></div>
-      <p id="finaleDetail" class="hint"></p>
-    </div>
-    <div class="progress"><div id="finaleBar" style="width:0%"></div></div>
-    <p id="finaleProgress" class="tiny"></p>
-    <button id="advanceFinale" class="gold hidden">Next reveal</button>
-    <button id="viewLeaderboard" class="secondary">View full leaderboard</button>
-  </div>
-  <div id="leaderboard" class="hidden">
-  <div class="center"><div class="eyebrow">That's a wrap</div><div class="winner" id="champion">🏆 Champion!</div><h2>Final leaderboard</h2></div>
-  <div id="finalScores"></div><div id="awards"></div>
-  <button id="rematch" class="mint">Rematch with this crew</button><button id="newRoom" class="secondary">Start a new room</button>
-  </div>
-</section>
-<div class="footer">Wrong Answers Only • V6</div>
-</main><div id="toast" class="toast hidden"></div>
-
-<!-- Firebase compat SDKs. Replace config below with your Firebase project's web config. -->
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyDVuLeJeKpZwCI5UdUczQGCltTlNsx7l-U",
-  authDomain: "wrong-answers-only-eeac9.firebaseapp.com",
-  projectId: "wrong-answers-only-eeac9",
-  storageBucket: "wrong-answers-only-eeac9.firebasestorage.app",
-  messagingSenderId: "1091163003204",
-  appId: "1:1091163003204:web:7587a8ab9da67ff2e75f11",
-  measurementId: "G-0FSQNRNRG4"
-};
-
-const BANK = [
-  [
-    "Movie",
-    "I'll be back"
-  ],
-  [
-    "Movie",
-    "May the Force be with you"
-  ],
-  [
-    "Movie",
-    "I see dead people"
-  ],
-  [
-    "Movie",
-    "Show me the money"
-  ],
-  [
-    "Movie",
-    "Why so serious?"
-  ],
-  [
-    "Movie",
-    "Hasta la vista, baby"
-  ],
-  [
-    "Movie",
-    "I am your father"
-  ],
-  [
-    "Movie",
-    "You can't handle the truth"
-  ],
-  [
-    "Movie",
-    "Go ahead, make my day"
-  ],
-  [
-    "Movie",
-    "You had me at hello"
-  ],
-  [
-    "Movie",
-    "There's no crying in baseball"
-  ],
-  [
-    "Movie",
-    "Life is like a box of chocolates"
-  ],
-  [
-    "Movie",
-    "I feel the need, the need for speed"
-  ],
-  [
-    "Movie",
-    "Do or do not. There is no try"
-  ],
-  [
-    "Movie",
-    "A long time ago in a galaxy far, far away"
-  ],
-  [
-    "Movie",
-    "You talkin' to me?"
-  ],
-  [
-    "Movie",
-    "There's no place like home"
-  ],
-  [
-    "Movie",
-    "I'm the king of the world"
-  ],
-  [
-    "Movie",
-    "Frankly, my dear, I don't give a damn"
-  ],
-  [
-    "Movie",
-    "The first rule of Fight Club is you do not talk about Fight Club"
-  ],
-  [
-    "Song",
-    "Let it be"
-  ],
-  [
-    "Song",
-    "Here comes the sun"
-  ],
-  [
-    "Song",
-    "I will always love you"
-  ],
-  [
-    "Song",
-    "We are the champions"
-  ],
-  [
-    "Song",
-    "Don't stop believin'"
-  ],
-  [
-    "Song",
-    "Stairway to heaven"
-  ],
-  [
-    "Song",
-    "Billie Jean is not my lover"
-  ],
-  [
-    "Song",
-    "I can't get no satisfaction"
-  ],
-  [
-    "Song",
-    "Jolene is a fine woman"
-  ],
-  [
-    "Song",
-    "Total eclipse of the heart"
-  ],
-  [
-    "Quote",
-    "I have a dream"
-  ],
-  [
-    "Quote",
-    "To be or not to be"
-  ],
-  [
-    "Quote",
-    "Elementary, my dear Watson"
-  ],
-  [
-    "Quote",
-    "No man is an island"
-  ],
-  [
-    "Quote",
-    "The only thing we have to fear is fear itself"
-  ],
-  [
-    "Quote",
-    "Ask not what your country can do for you"
-  ],
-  [
-    "Quote",
-    "The pen is mightier than the sword"
-  ],
-  [
-    "Quote",
-    "Beauty is in the eye of the beholder"
-  ],
-  [
-    "Quote",
-    "A picture is worth a thousand words"
-  ],
-  [
-    "Bible",
-    "Jesus wept"
-  ],
-  [
-    "Bible",
-    "The Lord is my shepherd"
-  ],
-  [
-    "Bible",
-    "For God so loved the world"
-  ],
-  [
-    "Bible",
-    "I can do all things through Christ"
-  ],
-  [
-    "Bible",
-    "Blessed are the pure in heart"
-  ],
-  [
-    "Bible",
-    "The truth shall set you free"
-  ],
-  [
-    "Bible",
-    "Love your neighbor as yourself"
-  ],
-  [
-    "Sports",
-    "Just do not give up"
-  ],
-  [
-    "Sports",
-    "The offense is not optional"
-  ],
-  [
-    "Sports",
-    "Home run is home run"
-  ],
-  [
-    "Sports",
-    "Go to the game"
-  ],
-  [
-    "General",
-    "Roll when you can. And when you must"
-  ],
-  [
-    "General",
-    "Break the code"
-  ],
-  [
-    "General",
-    "The more the merrier"
-  ],
-  [
-    "General",
-    "Easy is better than perfect"
-  ],
-  [
-    "General",
-    "Where there's a will, there's a way"
-  ]
-].map(([category,answer],i)=>({id:"b"+i,category,answer,initials:makeInitials(answer),difficulty:getDifficulty(answer)}));
-
-const CREATIVE_BANK = [
-  [
-    "Something you should never say on a first date",
-    "I H B"
-  ],
-  [
-    "Something not to say at the gym",
-    "M S S"
-  ],
-  [
-    "The worst thing to say during an argument with your spouse",
-    "Y A W"
-  ],
-  [
-    "How you should not describe your love life",
-    "S A P"
-  ],
-  [
-    "A terrible excuse for being late to work",
-    "M D A"
-  ],
-  [
-    "A suspicious thing to hear from your dentist",
-    "I F T"
-  ],
-  [
-    "The worst name for a new restaurant",
-    "B S C"
-  ],
-  [
-    "Something you should never say to a hairdresser",
-    "P S N"
-  ],
-  [
-    "An awful wedding toast",
-    "T W B"
-  ],
-  [
-    "The least impressive superhero power",
-    "S T M"
-  ],
-  [
-    "A terrible reason to call your boss",
-    "I A B"
-  ],
-  [
-    "Something you should not say at a job interview",
-    "I H W"
-  ],
-  [
-    "An embarrassing thing to shout in a library",
-    "M P H"
-  ],
-  [
-    "A weird thing to find under your pillow",
-    "A S F"
-  ],
-  [
-    "The worst thing to hear from your pilot",
-    "W A L"
-  ],
-  [
-    "A bad excuse for forgetting your anniversary",
-    "M C D"
-  ],
-  [
-    "Something not to say to your mother-in-law",
-    "Y C S"
-  ],
-  [
-    "A ridiculous reason to leave a party early",
-    "I N D"
-  ],
-  [
-    "A terrible slogan for a sunscreen company",
-    "B T S"
-  ],
-  [
-    "A strange thing to hear from a baby monitor",
-    "S I H"
-  ],
-  [
-    "The worst thing to say when meeting your date's parents",
-    "I L Y D"
-  ],
-  [
-    "A ridiculous thing to put in a dating profile",
-    "I C S B"
-  ],
-  [
-    "Something not to say when the waiter asks how the food is",
-    "T T L F"
-  ],
-  [
-    "What your dog would say if it could complain about you",
-    "M H I L"
-  ],
-  [
-    "The worst thing to hear from your mechanic",
-    "I F A S"
-  ],
-  [
-    "A terrible name for a fitness class",
-    "S W A P"
-  ],
-  [
-    "Something you should never say in an elevator",
-    "W S M B"
-  ],
-  [
-    "The wrong thing to say while taking a family photo",
-    "M F I S"
-  ],
-  [
-    "A ridiculous thing to buy at a yard sale",
-    "A G P B"
-  ],
-  [
-    "An awful thing to announce at a wedding",
-    "I F T R"
-  ],
-  [
-    "The worst motivational message from a coach",
-    "Y C N W"
-  ],
-  [
-    "Something not to say on a camping trip",
-    "I H A B"
-  ],
-  [
-    "A bizarre reason to miss a flight",
-    "M S A T"
-  ],
-  [
-    "A questionable name for a perfume",
-    "S O T D"
-  ],
-  [
-    "The least helpful advice for a new parent",
-    "J L T C"
-  ],
-  [
-    "A terrible first line of a detective novel",
-    "T C W M"
-  ],
-  [
-    "Something you should never tell a birthday cake baker",
-    "I W M F"
-  ],
-  [
-    "A weird item to bring to a potluck",
-    "A B O S"
-  ],
-  [
-    "The worst thing to hear on a roller coaster",
-    "I L A W"
-  ],
-  [
-    "A ridiculous thing to have on your resume",
-    "P T C B"
-  ],
-  [
-    "An unhelpful thing for a GPS to say",
-    "T L A G"
-  ],
-  [
-    "The worst thing to say before a haircut",
-    "I B M H"
-  ],
-  [
-    "A strange name for a new ice cream flavor",
-    "S C A B"
-  ],
-  [
-    "A bad password hint",
-    "M M I B"
-  ],
-  [
-    "Something that would ruin a romantic dinner",
-    "A L B S"
-  ],
-  [
-    "A terrible theme for a school dance",
-    "T G P P"
-  ],
-  [
-    "The last thing you want to hear at a hotel",
-    "T B A B"
-  ],
-  [
-    "A funny sign to see at a swimming pool",
-    "N P I W"
-  ],
-  [
-    "The worst way to introduce yourself at a party",
-    "I A T B"
-  ],
-  [
-    "A bizarre reason to return a shirt",
-    "I M M L"
-  ],
-  [
-    "Something your refrigerator would complain about",
-    "S O T D"
-  ],
-  [
-    "A terrible thing to put on a bumper sticker",
-    "I B F S"
-  ],
-  [
-    "A ridiculous thing to teach a parrot",
-    "M D I W"
-  ],
-  [
-    "The worst way to ask for a raise",
-    "G M M N"
-  ],
-  [
-    "A bad excuse for losing a board game",
-    "T D A I"
-  ],
-  [
-    "An awkward thing to tell your neighbor",
-    "I S Y C"
-  ],
-  [
-    "The worst thing to say while taking a driving test",
-    "I C S R"
-  ],
-  [
-    "A terrible name for a fancy coffee drink",
-    "H M A F"
-  ],
-  [
-    "A suspicious thing to find in a lunchbox",
-    "A L C F"
-  ],
-  [
-    "Something not to say to the person cutting your hair",
-    "M H I A"
-  ],
-  [
-    "A terrible way to end a first date",
-    "I H T F"
-  ],
-  [
-    "The worst thing to say during a meeting",
-    "I D T W A"
-  ],
-  [
-    "A very odd thing to hear at the doctor's office",
-    "W F A S I"
-  ],
-  [
-    "An embarrassing thing to yell during a movie",
-    "M B I T P"
-  ],
-  [
-    "A horrible slogan for a laundry detergent",
-    "W M Y C W"
-  ],
-  [
-    "An awful thing to say when receiving a gift",
-    "I A H T O"
-  ],
-  [
-    "A silly reason to get kicked out of a grocery store",
-    "I T T F B"
-  ],
-  [
-    "Something your cat would write in a complaint letter",
-    "M H I A D"
-  ],
-  [
-    "A bad excuse for not doing the dishes",
-    "T S A M B"
-  ],
-  [
-    "The wrong thing to announce over a supermarket speaker",
-    "W H A B E"
-  ],
-  [
-    "A terrible thing to write in a birthday card",
-    "Y A O T M"
-  ],
-  [
-    "The least desirable feature in a new car",
-    "A B F E S"
-  ],
-  [
-    "An awkward way to ask someone to dance",
-    "D Y L T M"
-  ],
-  [
-    "A funny headline for a tiny local newspaper",
-    "L M S T C"
-  ],
-  [
-    "A disastrous thing to say on a family road trip",
-    "I L T C O"
-  ],
-  [
-    "The worst instruction on a furniture assembly manual",
-    "P T B I T"
-  ],
-  [
-    "Something you should never say to a chef",
-    "I T T L S"
-  ],
-  [
-    "A strange way to describe your cooking skills",
-    "I B E I T"
-  ],
-  [
-    "The worst text to send to your boss by accident",
-    "I C T M B"
-  ],
-  [
-    "A ridiculous thing to find in a vacation suitcase",
-    "A T B O B"
-  ],
-  [
-    "A terrible explanation for a broken window",
-    "M D T I W"
-  ],
-  [
-    "A useless thing to say to someone running a marathon",
-    "Y O H T G"
-  ],
-  [
-    "Something an alien might misunderstand about humans",
-    "H E W T S"
-  ],
-  [
-    "A horrible name for a summer camp",
-    "T C O M S"
-  ],
-  [
-    "The worst thing to hear on a boat ride",
-    "I F T B P"
-  ],
-  [
-    "A terrible thing to say when meeting a celebrity",
-    "M M L Y B"
-  ],
-  [
-    "The wrong thing to say while proposing marriage",
-    "I T Y W S"
-  ],
-  [
-    "A ridiculous warning label on a cereal box",
-    "D N E W M"
-  ],
-  [
-    "An awkward thing to write in a guestbook",
-    "T B W A L"
-  ],
-  [
-    "Something you would never want printed on your business card",
-    "I M T G B"
-  ],
-  [
-    "The worst thing to hear from a plumber",
-    "I T T P I"
-  ],
-  [
-    "A bizarre excuse to avoid helping someone move",
-    "M B I A M"
-  ],
-  [
-    "The funniest possible title for your autobiography",
-    "I N M T B"
-  ],
-  [
-    "Something your spouse should not say about your new outfit",
-    "Y L L A S B"
-  ],
-  [
-    "A terrible reason to give a dog a bath",
-    "H T H A S P"
-  ],
-  [
-    "The worst thing to say at a parent-teacher conference",
-    "I T M K T S"
-  ],
-  [
-    "A disastrous opening line for a cooking show",
-    "T W M A B F"
-  ],
-  [
-    "A ridiculous message to leave on a voicemail",
-    "I W C B T M"
-  ],
-  [
-    "A terrible thing to say when someone hands you their baby",
-    "I D K H T H"
-  ],
-  [
-    "A horrible review to leave for a vacation rental",
-    "T B W F O S"
-  ],
-  [
-    "Something you should never say to a personal trainer",
-    "I O C H F T"
-  ],
-  [
-    "A weird excuse for eating the last slice of pizza",
-    "M D W A T S"
-  ],
-  [
-    "The wrong way to describe your weekend plans",
-    "I P T S A B"
-  ],
-  [
-    "A suspicious thing to hear just before a magic trick",
-    "I H N D T B"
-  ]
-];
-
-const VERSION=6, ANSWER_SECONDS=40, VOTE_SECONDS=15, CORRECT_POINTS=100, CREATIVE_POINTS=[100,50,25], VOTE_BONUS=100, CORRECT_BONUS=75;
-const CATEGORY_LABELS={Movie:"Movies & TV",Song:"Music",Quote:"Famous sayings",Bible:"Bible",Sports:"Sports",General:"General knowledge"};
-function words(phrase){return String(phrase||"").match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)||[];}
-function makeInitials(phrase){return words(phrase).map(w=>Array.from(w)[0].toUpperCase()+".").join(" ");}
-function getDifficulty(phrase){const n=words(phrase).length,len=phrase.length;return n<=5&&len<=25?"Easy":n<=9&&len<=48?"Medium":"Hard";}
-function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replace(/[^\p{L}\p{N}]/gu,"");}
-function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
-function list(v){return Array.isArray(v)?v.filter(x=>x!=null):Object.values(v||{}).filter(x=>x!=null);}
-function chooseDeck(settings,custom){return [...BANK,...(custom||[])].filter(p=>settings.category==="All"||!settings.category||p.category===settings.category);}
-function buildDeck(settings,custom,previousIds=[]){
- const creativeCount=settings.rounds>=10?4:2;
- // On a rematch, prefer prompts that were not used in the previous match.
- const freshFirst=pool=>[...shuffle(pool.filter(p=>!previousIds.includes(p.id))),...shuffle(pool.filter(p=>previousIds.includes(p.id)))];
- const normal=freshFirst(chooseDeck(settings,custom)).slice(0,settings.rounds-creativeCount);
- const creative=freshFirst(CREATIVE_BANK.map(([scenario,initials],i)=>({id:"creative"+i,category:"Creative",scenario,initials,type:"creative"}))).slice(0,creativeCount);
- return shuffle([...normal,...creative]);
-}
-function eligibleAnswer(phrase,a){return !!(a&&typeof a.text==="string"&&a.text.trim()&&!a.noAnswer&&!["(no answer)","(time ran out)"].includes(a.text.trim().toLowerCase())&&(phrase.type==="creative"||norm(a.text)!==norm(phrase.answer)));}
-function eligibleVotes(st,phrase){
- const eligible=Object.keys(st.answers||{}).filter(id=>eligibleAnswer(phrase,st.answers[id]));
- return Object.fromEntries(Object.entries(st.votes||{}).filter(([voter,target])=>voter!==target&&eligible.includes(target)&&Object.hasOwn(st.roster||{},voter)));
-}
-function computeRound(st,phrase){
- const answers=st.answers||{},votes=eligibleVotes(st,phrase),scores={...(st.scores||{})},correct=[];
- for(const id of Object.keys(st.roster||{}))scores[id]=Number(scores[id])||0;
- if(phrase.type!=="creative"){
-  for(const [id,a] of Object.entries(answers)){
-   if(Object.hasOwn(st.roster||{},id)&&a.text&&norm(a.text)===norm(phrase.answer)){correct.push(id);scores[id]=(scores[id]||0)+CORRECT_POINTS;}
-  }
- }
- const counts={};for(const id of Object.values(votes))counts[id]=(counts[id]||0)+1;
- const ranked=Object.entries(counts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([id,count],i,arr)=>{
-  const place=arr.findIndex(x=>x[1]===count)+1;
-  const points=CREATIVE_POINTS[place-1]||0;
-  scores[id]=(scores[id]||0)+points;
-  return {id,count,place,points};
- });
- const history=[...list(st.roundHistory),{round:st.round,creative:phrase.type==="creative",answers,votes,ranked,correct}];
- return {...st,phase:"results",scores,roundHistory:history,lastRanked:ranked,lastAnswers:answers,lastCorrect:correct};
-}
-function computeFinal(st,startedAt){
- const scores={...(st.scores||{})},baseScores={...scores},stats={};
- Object.keys(st.roster||{}).forEach(id=>stats[id]={votes:0,correct:0});
- for(const r of list(st.roundHistory)){
-  for(const target of Object.values(r.votes||{}))if(stats[target])stats[target].votes++;
-  for(const id of list(r.correct))if(stats[id])stats[id].correct++;
- }
- const finalBonus={votes:[],correct:[]};
- for(const [key,bonus] of [["votes",VOTE_BONUS],["correct",CORRECT_BONUS]]){
-  const max=Math.max(0,...Object.values(stats).map(x=>x[key]));
-  if(max>0)for(const [id,x] of Object.entries(stats))if(x[key]===max){scores[id]=(Number(scores[id])||0)+bonus;finalBonus[key].push(id);}
- }
- return {...st,phase:"final",scores,baseScores,finalBonus,finalStats:stats,finaleStartedAt:startedAt};
-}
-function standings(st){
- const entries=Object.entries(st.scores||{}).map(([id,score])=>({id,name:st.roster?.[id]?.name||"Player",score:Number(score)||0})).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
- return entries.map((x,i)=>({...x,rank:entries.findIndex(e=>e.score===x.score)+1,bonus:x.score-(Number(st.baseScores?.[x.id])||0)}));
-}
-function ordinal(n){return n+([11,12,13].includes(n%100)?"th":({1:"st",2:"nd",3:"rd"}[n%10]||"th"));}
-function finaleSteps(st){
- const entries=standings(st),out=[],names=ids=>ids.map(id=>st.roster?.[id]?.name||"Player").join(" & ");
- for(const [key,title,icon,points,countName] of [["votes","Crowd favorite","🎭",VOTE_BONUS,"votes"],["correct","Most correct answers","🎯",CORRECT_BONUS,"correct answers"]]){
-  const ids=list(st.finalBonus?.[key]);
-  out.push({stage:"Bonus awards",title,icon,name:ids.length?names(ids):"No award",points:ids.length?"+"+points+" points"+(ids.length>1?" each":""):"",detail:ids.length?`${st.finalStats?.[ids[0]]?.[key]||0} ${countName}`:"Nobody qualified this game",ms:3200});
- }
- const ranks=[...new Set(entries.map(e=>e.rank))].reverse();
- for(const rank of ranks){
-  const group=entries.filter(e=>e.rank===rank),champion=rank===1;
-  out.push({stage:champion?"The winner reveal":"Final standings",title:champion?(group.length>1?"Co-champions!":"Champion!"):(group.length>1?"Tied for ":"")+ordinal(rank)+" place",icon:champion?"🏆":rank===2?"🥈":rank===3?"🥉":"🎉",name:group.map(e=>e.name).join(" & "),points:group[0].score+" points"+(group.length>1?" each":""),detail:champion?"Wrong Answers Only": "Score includes earned bonuses",ms:champion?5000:2000,champion});
- }
- return out;
-}
-function revealPosition(st,now){
- const steps=finaleSteps(st),elapsed=Math.max(0,now-(st.finaleStartedAt||now));let start=0;
- for(let i=0;i<steps.length;i++){const step=steps[i];if(elapsed<start+step.ms)return {steps,index:i,step,start,progress:(elapsed-start)/step.ms};start+=step.ms;}
- return {steps,index:steps.length,step:null,start,progress:1};
-}
-
-let db,auth,user=null,room=null,roomRef=null,playersRef=null,stateRef=null,settingsRef=null,offset=0,isHost=false,myName="",timerHandle=null,finaleHandle=null,toastHandle=null,sound=true,localCustom=[],roomDataPhrase={},loadedGameId=null,latestState=null,playersCache={},renderGeneration=0,activeKey="",finaleLocalSkip=false,lastFinaleIndex=-1,finaleGameId=null,actionBusy=false,phaseBusy=false;
-const $=id=>document.getElementById(id);
-const screens=["join","rules","lobby","game","final"];
-const now=()=>Date.now()+offset;
-function screen(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
-function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
-function notify(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");clearTimeout(toastHandle);toastHandle=setTimeout(()=>$( "toast").classList.add("hidden"),2600);}
-function safe(action){return (...args)=>Promise.resolve().then(()=>action(...args)).catch(e=>{console.error(e);notify(e.message||"Something went wrong. Try again.");});}
-function cleanName(v){return (v||"").replace(/[.#$\/\[\]\u0000-\u001f]/g,"").trim().slice(0,14)||"Player";}
-function soundFx(kind){if(!sound)return;try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type="sine";o.frequency.value=kind==="win"?880:kind==="tick"?500:kind==="vote"?660:350;g.gain.setValueAtTime(.07,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.18);o.start();o.stop(c.currentTime+.19);o.onended=()=>c.close();}catch(e){}}
-function confetti(){if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;for(let i=0;i<65;i++){const e=document.createElement("i");e.className="confetti";e.style.left=Math.random()*100+"vw";e.style.background=["#9274ff","#ff6ba6","#ffd166","#66e6b4"][i%4];e.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),3800);}}
-function codeGen(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";return Array.from({length:5},()=>chars[Math.floor(Math.random()*chars.length)]).join("");}
-function uniqueId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
-function requireReady(){if(!db||!user){notify("Still connecting. Please try again in a moment.");return false;}return true;}
-function stopTimers(){clearInterval(timerHandle);clearInterval(finaleHandle);timerHandle=null;finaleHandle=null;}
-function sameRound(a,b){return !!(a&&b&&a.gameId===b.gameId&&a.round===b.round&&a.phase===b.phase);}
-function getPhrase(st){return roomDataPhrase[st?.order?.[st.round-1]]||null;}
-async function init(){
- try{
-  if(firebaseConfig.apiKey==="PASTE_API_KEY"){ $("connection").textContent="Setup needed: enter your Firebase config.";return;}
-  firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.database();
-  db.ref(".info/serverTimeOffset").on("value",s=>{offset=Number(s.val())||0;});
-  await auth.signInAnonymously();user=auth.currentUser;$("connection").textContent="Connected. Ready to play! · V6";
- }catch(e){$("connection").textContent="Connection problem: "+e.message;console.error(e);}
-}
-function listenRoom(){
- roomRef=db.ref("rooms/"+room);playersRef=roomRef.child("players");stateRef=roomRef.child("state");settingsRef=roomRef.child("settings");
- activeKey="";latestState=null;loadedGameId=null;roomDataPhrase={};finaleGameId=null;finaleLocalSkip=false;
- $("roomDisplay").textContent=room;$("roomCode").value=room;screen("lobby");
- playersRef.on("value",s=>{playersCache=s.val()||{};renderPlayers(playersCache);if(isHost&&latestState)safe(()=>checkPhaseComplete(latestState))();},e=>notify(e.message));
- stateRef.on("value",s=>{const st=s.val();if(st){latestState=st;safe(()=>renderState(st))();}},e=>notify(e.message));
- settingsRef.on("value",s=>{sound=s.val()?.sound!==false;});
- playersRef.child(user.uid).onDisconnect().remove().catch(e=>console.error(e));
-}
-async function createRoom(){
- if(!requireReady()||actionBusy)return;actionBusy=true;
- try{
-  myName=cleanName($("name").value);
-  for(let i=0;i<5;i++){
-   room=codeGen();const ref=db.ref("rooms/"+room),data={version:VERSION,createdAt:firebase.database.ServerValue.TIMESTAMP,hostId:user.uid,settings:{rounds:7,category:"All",sound:true},players:{[user.uid]:{name:myName,isHost:true}},state:{phase:"lobby",round:0}};
-   const r=await ref.transaction(cur=>cur==null?data:undefined);
-   if(r.committed){isHost=true;listenRoom();return;}
-  }
-  notify("Couldn't find an available room code. Try again.");
- }finally{actionBusy=false;}
-}
-async function joinRoom(){
- if(!requireReady()||actionBusy)return;actionBusy=true;
- try{
-  myName=cleanName($("name").value);room=($("roomCode").value||"").trim().toUpperCase();isHost=false;
-  if(!/^[A-Z2-9]{5}$/.test(room)){notify("Enter a valid 5-character room code.");return;}
-  const ref=db.ref("rooms/"+room),data=(await ref.once("value")).val();
-  if(!data){notify("That room doesn't exist. Check the code.");return;}
-  if(data.version!==VERSION){notify("This room uses an older version. Refresh your game and create a new V6 room.");return;}
-  if(data.state?.phase!=="lobby"){notify("That game has already started.");return;}
-  if(data.hostId===user.uid){notify("You are already the host. Use another device or private browsing for a second player.");return;}
-  await ref.child("players/"+user.uid).set({name:myName,isHost:false});listenRoom();
- }finally{actionBusy=false;}
-}
-function renderPlayers(players){
- const arr=Object.entries(players);$("playerCount").textContent=arr.length;$("playerList").replaceChildren();
- for(const [id,p] of arr){const li=el("li"),left=el("span","",p.name+(id===user.uid?" (you)":"")),right=el("span","hosttag",p.isHost?"HOST ★":"");li.append(left,right);$("playerList").append(li);}
- $("hostSettings").classList.toggle("hidden",!isHost);$("lobbyMessage").textContent=arr.length<2?"Invite at least one more player.":isHost?"Everyone's in. Start when ready.":"Waiting for the host to start…";$("start").disabled=arr.length<2;
-}
-async function addCustom(){
- if(!isHost)return;
- const answer=prompt("Enter the full phrase or answer:")?.trim().slice(0,120);if(!answer||!words(answer).length)return;
- const choice=prompt("Category? Movie, Song, Quote, Bible, Sports or General","General");if(choice===null)return;
- const category=Object.keys(CATEGORY_LABELS).find(c=>c.toLowerCase()===choice.trim().toLowerCase())||"General";
- localCustom.push({id:"c"+uniqueId(),category,answer,initials:makeInitials(answer),difficulty:getDifficulty(answer)});notify("Custom phrase added. Its initials were generated automatically.");
-}
-async function newGame(settings,previousIds=[]){
- if(!isHost||actionBusy)return;actionBusy=true;
- try{
-  const players=(await playersRef.once("value")).val()||{};
-  if(Object.keys(players).length<2){notify("Invite at least one more player.");return;}
-  const deck=buildDeck(settings,localCustom,previousIds);
-  if(deck.length!==settings.rounds){notify("Not enough phrases in this category. Choose fewer rounds or Everything mixed.");return;}
-  const order=deck.map(p=>p.id),phraseMap=Object.fromEntries(deck.map(p=>[p.id,p])),scores=Object.fromEntries(Object.keys(players).map(id=>[id,0]));
-  const state={gameId:uniqueId(),phase:"solve",round:1,rounds:settings.rounds,order,roster:players,scores,deadline:now()+ANSWER_SECONDS*1000,solveDuration:ANSWER_SECONDS};
-  // Publish the deck and its state atomically so clients cannot see a mismatched clue.
-  await roomRef.update({settings,phraseMap,state});sound=settings.sound;notify("Game on!");
- }finally{actionBusy=false;}
-}
-async function startGame(){if(latestState?.phase!=="lobby")return;await newGame({rounds:Number($("rounds").value)||7,category:$("categoryPick").value,sound:$("soundOn").checked});}
-async function renderState(st){
- const gen=++renderGeneration;
- if(st.phase==="lobby"){stopTimers();screen("lobby");return;}
- if(st.phase==="final"){clearInterval(timerHandle);screen("final");renderFinal(st);return;}
- if(st.gameId!==loadedGameId){
-  const snap=await roomRef.child("phraseMap").once("value");
-  if(gen!==renderGeneration)return;
-  roomDataPhrase=snap.val()||{};loadedGameId=st.gameId;
- }
- const phrase=getPhrase(st);if(!phrase){notify("Phrase data missing. Please start a new room.");return;}
- clearInterval(finaleHandle);finaleGameId=null;
- const creative=phrase.type==="creative";
- screen("game");$("roundNo").textContent=st.round;$("roundTotal").textContent=st.rounds;
- $("game").classList.toggle("creative",creative);
- $("category").textContent=creative?"WRONG ANSWERS ONLY":CATEGORY_LABELS[phrase.category]||phrase.category;
- $("roundBadge").textContent=creative?"NO RIGHT ANSWER":"REGULAR ROUND";
- $("difficulty").textContent=creative?"40 seconds • make it hilarious":(phrase.difficulty||"Medium")+" • 40 seconds";
- $("difficulty").dataset.level=creative?"":phrase.difficulty||"Medium";
- $("creativePrompt").classList.toggle("hidden",!creative);$("scenario").textContent=creative?phrase.scenario:"";
- $("clue").textContent=creative?phrase.initials:makeInitials(phrase.answer);
- for(const id of ["solveArea","voteArea","resultsArea"])$(id).classList.add("hidden");
- const key=st.gameId+":"+st.round+":"+st.phase;
- if(st.phase==="solve"){
-  $("solveArea").classList.remove("hidden");
-  const mine=st.answers?.[user.uid],expired=now()>=st.deadline;
-  if(activeKey!==key)$("answer").value=mine?.text||"";
-  $("answer").disabled=!!mine||expired;$("submit").disabled=!!mine||expired;
-  $("answer").placeholder=creative?"Write a funny response that fits the letters…":"Type the phrase — or a funny wrong answer…";
-  $("submit").textContent=creative?"Lock in my creative answer":"Lock in my answer";
-  $("solveMessage").textContent=mine?"Answer locked in. Waiting for everyone…":expired?"Time's up!":"";
-  startCountdown(st,"solve");
- }else if(st.phase==="vote"){
-  $("voteArea").classList.remove("hidden");renderVotes(st,phrase);startCountdown(st,"vote");
- }else if(st.phase==="results"){
-  clearInterval(timerHandle);$("resultsArea").classList.remove("hidden");renderRoundResults(st,phrase);
-  $("next").classList.toggle("hidden",!isHost);$("next").textContent=st.round===st.rounds?"Start the final reveal":"Next round";
-  $("waitingNext").textContent=isHost?"Ready? Advance when everyone has seen the recap.":"Waiting for the host…";
- }
- activeKey=key;
- if(isHost&&["solve","vote"].includes(st.phase))safe(()=>checkPhaseComplete(st))();
-}
-function startCountdown(st,phase){
- clearInterval(timerHandle);
- const deadline=phase==="solve"?st.deadline:st.voteDeadline;
- function tick(){
-  if(!sameRound(latestState,st)){clearInterval(timerHandle);return;}
-  const left=Math.max(0,Math.ceil((deadline-now())/1000));
-  if(phase==="solve"){$("timer").textContent=left;$("timer").classList.toggle("urgent",left<=8);$("timeBar").style.width=(Math.min(1,left/ANSWER_SECONDS)*100)+"%";}
-  else $("voteClock").textContent="Voting closes in "+left+"s";
-  if(left<=0){clearInterval(timerHandle);if(phase==="solve"){$("answer").disabled=true;$("submit").disabled=true;if(!latestState.answers?.[user.uid])$("solveMessage").textContent="Time's up!";}else{for(const b of $("voteList").querySelectorAll("button"))b.disabled=true;if(!latestState.votes?.[user.uid])$("voteMessage").textContent="Voting has closed.";}if(isHost)safe(()=>checkPhaseComplete(st))();}
- }
- timerHandle=setInterval(tick,200);tick();
-}
-async function submitAnswer(){
- const st=latestState;if(!st||st.phase!=="solve"||st.answers?.[user.uid]||now()>=st.deadline)return;
- const text=$("answer").value.trim().slice(0,120);if(!text){notify("Write an answer first!");return;}
- const phrase=getPhrase(st);if(!phrase)return;
- const correct=phrase.type!=="creative"&&norm(text)===norm(phrase.answer);
- const a={text,isCorrect:correct,name:myName,submittedAt:now()};
- $("submit").disabled=true;
- try{
-  const result=await stateRef.transaction(cur=>sameRound(cur,st)&&!cur.answers?.[user.uid]&&now()<cur.deadline&&cur.roster?.[user.uid]?{...cur,answers:{...(cur.answers||{}),[user.uid]:a}}:undefined);
-  if(result.committed){soundFx("submit");notify("Answer locked in!");}
-  else if(sameRound(latestState,st)&&!latestState.answers?.[user.uid]&&now()<st.deadline)$("submit").disabled=false;
- }catch(e){if(sameRound(latestState,st))$("submit").disabled=false;throw e;}
-}
-function voteTargets(st,phrase){return Object.entries(st.answers||{}).filter(([id,a])=>eligibleAnswer(phrase,a));}
-function votersWhoCanVote(st,phrase,connected){
- const targets=voteTargets(st,phrase).map(([id])=>id);
- return Object.keys(st.roster||{}).filter(id=>connected[id]&&targets.some(t=>t!==id));
-}
-function renderVotes(st,phrase){
- const root=$("voteList"),mine=st.votes?.[user.uid],targets=voteTargets(st,phrase);
- root.replaceChildren();
- // Stable anonymous ordering prevents answers jumping around while others vote.
- const order=st.voteOrder||targets.map(x=>x[0]);
- for(const pid of order){
-  const a=st.answers?.[pid];if(!eligibleAnswer(phrase,a))continue;
-  const row=el("div","answer"),txt=el("strong","",a.text);row.append(txt);
-  if(mine===pid)row.append(el("span","pill","YOUR VOTE"));
-  else if(pid===user.uid)row.append(el("span","tiny","Your answer"));
-  else if(!mine){const btn=el("button","","Vote");btn.disabled=now()>=st.voteDeadline;btn.onclick=safe(()=>castVote(pid));row.append(btn);}
-  root.append(row);
- }
- const canVote=targets.some(([id])=>id!==user.uid);
- $("voteMessage").textContent=mine?"Vote recorded. The reveal is coming…":!canVote?"No other eligible answer to vote for. Waiting for the reveal…":"Pick your favorite. Your own answer is off-limits.";
-}
-async function castVote(pid){
- const st=latestState,phrase=getPhrase(st);
- if(!st||st.phase!=="vote"||!phrase||pid===user.uid||st.votes?.[user.uid]||!eligibleAnswer(phrase,st.answers?.[pid])||now()>=st.voteDeadline)return;
- for(const b of $("voteList").querySelectorAll("button"))b.disabled=true;
- try{
-  const r=await stateRef.transaction(cur=>sameRound(cur,st)&&cur.roster?.[user.uid]&&!cur.votes?.[user.uid]&&now()<cur.voteDeadline&&eligibleAnswer(phrase,cur.answers?.[pid])?{...cur,votes:{...(cur.votes||{}),[user.uid]:pid}}:undefined);
-  if(r.committed){soundFx("vote");notify("Vote locked!");}
-  else if(sameRound(latestState,st))renderVotes(latestState,phrase);
- }catch(e){if(sameRound(latestState,st))renderVotes(latestState,phrase);throw e;}
-}
-async function checkPhaseComplete(observed){
- if(!isHost||phaseBusy||!stateRef||!sameRound(latestState,observed)||!["solve","vote"].includes(observed.phase))return;
- const phrase=getPhrase(observed);if(!phrase)return;
- phaseBusy=true;
- try{
-  const connected=playersCache,st=latestState,ids=Object.keys(st.roster||{}).filter(id=>connected[id]);
-  if(st.phase==="solve"&&!(now()>=st.deadline||ids.every(id=>st.answers?.[id])))return;
-  if(st.phase==="vote"&&!(now()>=st.voteDeadline||votersWhoCanVote(st,phrase,connected).every(id=>st.votes?.[id])))return;
-  const result=await stateRef.transaction(cur=>{
-   if(!sameRound(cur,observed))return;
-   if(cur.phase==="solve"){
-    if(now()<cur.deadline&&!ids.every(id=>cur.answers?.[id]))return;
-    const targets=voteTargets(cur,phrase);
-    if(targets.length&&votersWhoCanVote(cur,phrase,connected).length)return {...cur,phase:"vote",voteDeadline:now()+VOTE_SECONDS*1000,voteOrder:shuffle(targets.map(x=>x[0])),votes:null};
-    return computeRound(cur,phrase);
-   }
-   if(now()<cur.voteDeadline&&!votersWhoCanVote(cur,phrase,connected).every(id=>cur.votes?.[id]))return;
-   return computeRound(cur,phrase);
-  });
-  if(result.committed&&result.snapshot.val()?.phase==="results")soundFx("win");
- }finally{
-  phaseBusy=false;
-  // In case a submission, vote or timer tick arrived while the transaction was running.
-  const s=latestState;if(isHost&&s&&["solve","vote"].includes(s.phase)&&((s.phase==="solve"?s.deadline:s.voteDeadline)<=now()||!sameRound(s,observed)))setTimeout(()=>safe(()=>checkPhaseComplete(s))(),100);
- }
-}
-function renderRoundResults(st,phrase){
- const root=$("roundResults");root.replaceChildren();
- const reveal=el("div","answer-reveal");
- if(phrase.type==="creative"){reveal.append(el("strong","","WRONG ANSWERS ONLY"),el("div","","No correct answer — creativity was the goal!"));}
- else reveal.append(el("strong","","THE CORRECT ANSWER"),el("div","correct-phrase",phrase.answer));
- root.append(reveal);
- const correct=list(st.lastCorrect),ranked=list(st.lastRanked);
- if(correct.length){root.append(el("h3","","Correct answers · +100 each"));for(const id of correct){const line=el("div","scoreline");line.append(el("span","",st.roster?.[id]?.name||"Player"),el("strong","","+100"));root.append(line);}}
- if(ranked.length){root.append(el("h3","","Funniest answers"));for(const r of ranked){const a=st.lastAnswers?.[r.id],line=el("div","scoreline"),label=(r.place===1?"🥇 ":r.place===2?"🥈 ":r.place===3?"🥉 ":"")+ordinal(r.place)+" · "+(st.roster?.[r.id]?.name||"Player")+': “'+(a?.text||"")+'” · '+r.count+(r.count===1?" vote":" votes");line.append(el("span","",label),el("strong","",r.points?"+"+r.points:"0"));root.append(line);}}
- if(!correct.length&&!ranked.length)root.append(el("p","center hint","No points awarded this round."));
- const heading=el("h3","","Current standings");root.append(heading);
- for(const p of standings(st)){const line=el("div","scoreline");line.append(el("span","",ordinal(p.rank)+" · "+p.name),el("strong","",p.score+" pts"));root.append(line);}
-}
-async function nextRound(){
- if(!isHost)return;const st=latestState;if(st?.phase!=="results")return;
- $("next").disabled=true;
- try{
-  await stateRef.transaction(cur=>{
-   if(!sameRound(cur,st))return;
-   if(cur.round>=cur.rounds)return computeFinal(cur,now());
-   return {...cur,phase:"solve",round:cur.round+1,answers:null,votes:null,voteOrder:null,voteDeadline:null,deadline:now()+ANSWER_SECONDS*1000,solveDuration:ANSWER_SECONDS,lastAnswers:null,lastCorrect:null,lastRanked:null};
-  });
- }finally{$("next").disabled=false;}
-}
-function showLeaderboard(st){
- clearInterval(finaleHandle);finaleHandle=null;$("finale").classList.add("hidden");$("leaderboard").classList.remove("hidden");
- const entries=standings(st),champs=entries.filter(p=>p.rank===1);
- $("champion").textContent=champs.length?"🏆 "+champs.map(p=>p.name).join(" & ")+(champs.length>1?" share the win!":" wins!"):"🏆 Game over!";
- $("finalScores").replaceChildren();for(const p of entries){const row=el("div","scoreline"),left=el("div");left.append(el("span","",ordinal(p.rank)+" · "+p.name),el("div","tiny",`${Number(st.baseScores?.[p.id])||0} round pts + ${p.bonus} bonus`));row.append(left,el("strong","",p.score+" pts"));$("finalScores").append(row);}
- $("awards").replaceChildren(el("h3","center","Bonus awards"));
- for(const [key,label,points] of [["votes","🎭 Crowd favorite",VOTE_BONUS],["correct","🎯 Most correct answers",CORRECT_BONUS]]){
-  const ids=list(st.finalBonus?.[key]);if(ids.length)$("awards").append(el("p","bonusline",label+": "+ids.map(id=>st.roster?.[id]?.name||"Player").join(", ")+" · +"+points+" each"));
-  else $("awards").append(el("p","hint center",label+": no award"));
- }
- $("rematch").classList.toggle("hidden",!isHost);
-}
-function renderFinal(st){
- if(finaleGameId!==st.gameId){finaleGameId=st.gameId;finaleLocalSkip=false;lastFinaleIndex=-1;}
- clearInterval(finaleHandle);
- function tick(){
-  if(latestState?.phase!=="final"||latestState.gameId!==st.gameId){clearInterval(finaleHandle);return;}
-  const cur=latestState,pos=revealPosition(cur,now());
-  if(finaleLocalSkip||!pos.step){showLeaderboard(cur);return;}
-  $("leaderboard").classList.add("hidden");$("finale").classList.remove("hidden");
-  const {step,index,steps,progress}=pos;
-  if(index!==lastFinaleIndex){
-   lastFinaleIndex=index;$("finaleStage").textContent=step.stage;$("finaleIcon").textContent=step.icon;$("finaleTitle").textContent=step.title;$("finaleName").textContent=step.name;$("finalePoints").textContent=step.points;$("finaleDetail").textContent=step.detail;
-   const card=$("finaleCard");card.classList.remove("reveal");void card.offsetWidth;card.classList.add("reveal");card.classList.toggle("champion-card",!!step.champion);
-   if(step.champion){confetti();soundFx("win");}else soundFx("vote");
-  }
-  $("finaleBar").style.width=(progress*100)+"%";$("finaleProgress").textContent="Reveal "+(index+1)+" of "+steps.length;
-  $("advanceFinale").classList.toggle("hidden",!isHost);$("advanceFinale").textContent=index===steps.length-1?"Show final leaderboard":"Next reveal";
- }
- finaleHandle=setInterval(tick,150);tick();
-}
-async function advanceFinale(){
- if(!isHost||latestState?.phase!=="final")return;
- const st=latestState,current=revealPosition(st,now());if(!current.step)return;
- await stateRef.transaction(cur=>{
-  if(!sameRound(cur,st)||cur.finaleStartedAt!==st.finaleStartedAt)return;
-  const pos=revealPosition(cur,now());if(pos.index!==current.index||!pos.step)return;
-  return {...cur,finaleStartedAt:now()-(pos.start+pos.step.ms+10)};
- });
-}
-async function rematch(){if(!isHost||latestState?.phase!=="final")return;const settings=(await settingsRef.once("value")).val()||{rounds:7,category:"All",sound:true};await newGame(settings,list(latestState.order));}
-async function leave(){
- stopTimers();renderGeneration++;activeKey="";latestState=null;
- if(roomRef){
-  const oldPlayers=playersRef,oldState=stateRef,oldSettings=settingsRef;
-  oldPlayers.off();oldState.off();oldSettings.off();
-  try{await oldPlayers.child(user.uid).onDisconnect().cancel();await oldPlayers.child(user.uid).remove();}catch(e){console.error(e);}
- }
- room=null;roomRef=null;playersRef=null;stateRef=null;settingsRef=null;isHost=false;playersCache={};roomDataPhrase={};loadedGameId=null;localCustom=[];screen("join");
-}
-$("showRules").onclick=()=>screen("rules");$("backFromRules").onclick=()=>screen("join");
-for(const [id,fn] of Object.entries({createBtn:createRoom,joinBtn:joinRoom,start:startGame,submit:submitAnswer,next:nextRound,leave,addCustom,rematch,newRoom:leave,advanceFinale}))$(id).onclick=safe(fn);
-$("viewLeaderboard").onclick=()=>{finaleLocalSkip=true;if(latestState?.phase==="final")showLeaderboard(latestState);};
-$("copyCode").onclick=safe(async()=>{try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(room);notify("Room code copied!");}catch(e){notify("Room code: "+room);}});
-init();
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.log("Service worker:",e)));
-
-</script>
-</body></html>
+            <div class="footer">Wrong Answers Only • V6</div>
+        </main>
+        <div id="toast" class="toast hidden"></div>
+        <script type="module" src="/src/main.ts"></script>
+    </body>
+</html>
