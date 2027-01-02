@@ -12,13 +12,36 @@ export function cleanName(v: string): string {
   return (v || "").replace(/[.#$\/\[\]\u0000-\u001f]/g, "").trim().slice(0, 14) || "Player";
 }
 
+export function words(phrase: string): string[] {
+  return String(phrase || "").match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) || [];
+}
+
+export function makeInitials(phrase: string): string {
+  return words(phrase)
+    .map((w) => Array.from(w)[0].toUpperCase() + ".")
+    .join(" ");
+}
+
+export function getDifficulty(phrase: string): "Easy" | "Medium" | "Hard" {
+  const n = words(phrase).length;
+  const len = phrase.length;
+  return n <= 5 && len <= 25 ? "Easy" : n <= 9 && len <= 48 ? "Medium" : "Hard";
+}
+
+export function ordinal(n: number): string {
+  return n + ([11, 12, 13].includes(n % 100) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"));
+}
+
+export function uniqueId(): string {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+
 export function norm(s: string): string {
-  return (s || "")
+  return String(s || "")
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[’‘]/g, "'")
-    .replace(/[^a-z0-9]/g, "");
+    .replace(/\p{M}/gu, "")
+    .replace(/[^\p{L}\p{N}]/gu, "");
 }
 
 export function shuffle<T>(a: readonly T[]): T[] {
@@ -59,6 +82,7 @@ export function soundFx(kind: SoundKind, enabled: boolean): void {
 }
 
 export function confetti(): void {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
   const colors = ["#9274ff", "#ff6ba6", "#ffd166", "#66e6b4"];
   for (let i = 0; i < 65; i++) {
     const e = document.createElement("i");

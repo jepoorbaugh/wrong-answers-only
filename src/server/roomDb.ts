@@ -11,7 +11,8 @@ import {
   type Database,
   type DatabaseReference,
 } from "firebase/database";
-import type { Answer, GamePhase, GameState, Phrase, Player, RoomSettings } from "../types";
+import { GAME_VERSION } from "../game/engine";
+import type { GamePhase, GameState, Phrase, Player, RoomSettings } from "../types";
 
 export interface RoomSubscriptions {
   onPlayers: (players: Record<string, Player>) => void;
@@ -21,49 +22,34 @@ export interface RoomSubscriptions {
 }
 
 export interface RoomSnapshot {
+  version?: number;
+  hostId?: string;
   state?: { phase?: GamePhase };
 }
 
 export interface RoomRepository {
   readonly userId: string;
-  createRoom(roomCode: string, hostName: string): Promise<void>;
+  createRoom(roomCode: string, hostName: string): Promise<boolean>;
   getRoom(roomCode: string): Promise<RoomSnapshot | null>;
   joinRoom(roomCode: string, playerName: string): Promise<void>;
   leaveRoom(roomCode: string): Promise<void>;
   registerDisconnect(roomCode: string): void;
+  cancelDisconnect(roomCode: string): Promise<void>;
   subscribeRoom(roomCode: string, handlers: RoomSubscriptions): () => void;
   getPlayers(roomCode: string): Promise<Record<string, Player>>;
   getState(roomCode: string): Promise<GameState | null>;
   getPhraseMap(roomCode: string): Promise<Record<string, Phrase>>;
   getSettings(roomCode: string): Promise<RoomSettings | null>;
-  getAnswers(roomCode: string): Promise<Record<string, Answer>>;
   startGame(
     roomCode: string,
     settings: RoomSettings,
     phraseMap: Record<string, Phrase>,
-    customPhrases: Record<string, Phrase>,
     state: GameState,
   ): Promise<void>;
-  updatePhraseMapAndState(
-    roomCode: string,
-    phraseMap: Record<string, Phrase>,
-    state: GameState,
-  ): Promise<void>;
-  updateState(roomCode: string, patch: Partial<GameState>): Promise<void>;
   transactionState(
     roomCode: string,
     updater: (current: GameState | null) => GameState | null | undefined,
-  ): Promise<boolean>;
-  transactionAnswer(
-    roomCode: string,
-    playerId: string,
-    updater: (current: Answer | null) => Answer,
-  ): Promise<boolean>;
-  transactionVote(
-    roomCode: string,
-    playerId: string,
-    updater: (current: string | null) => string,
-  ): Promise<boolean>;
+  ): Promise<{ committed: boolean; value: GameState | null }>;
 }
 
 export class RoomDatabase implements RoomRepository {
@@ -84,8 +70,9 @@ export class RoomDatabase implements RoomRepository {
     return child(this.roomRef(roomCode), "state");
   }
 
-  async createRoom(roomCode: string, hostName: string): Promise<void> {
-    await set(this.roomRef(roomCode), {
+  async createRoom(roomCode: string, hostName: string): Promise<boolean> {
+    const data = {
+      version: GAME_VERSION,
       createdAt: serverTimestamp(),
       hostId: this.userId,
       settings: { rounds: 7, category: "All", sound: true },
@@ -93,18 +80,15 @@ export class RoomDatabase implements RoomRepository {
         [this.userId]: {
           name: hostName,
           isHost: true,
-          joinedAt: serverTimestamp(),
         },
       },
       state: {
         phase: "lobby",
         round: 0,
-        scores: {},
-        used: [],
-        answers: {},
-        votes: {},
       },
-    });
+    };
+    const result = await runTransaction(this.roomRef(roomCode), (cur) => (cur == null ? data : undefined));
+    return result.committed;
   }
 
   async getRoom(roomCode: string): Promise<RoomSnapshot | null> {
@@ -117,7 +101,6 @@ export class RoomDatabase implements RoomRepository {
     await set(child(this.playersRef(roomCode), this.userId), {
       name: playerName,
       isHost: false,
-      joinedAt: serverTimestamp(),
     });
   }
 
@@ -127,6 +110,10 @@ export class RoomDatabase implements RoomRepository {
 
   registerDisconnect(roomCode: string): void {
     void onDisconnect(child(this.playersRef(roomCode), this.userId)).remove();
+  }
+
+  async cancelDisconnect(roomCode: string): Promise<void> {
+    await onDisconnect(child(this.playersRef(roomCode), this.userId)).cancel();
   }
 
   subscribeRoom(roomCode: string, handlers: RoomSubscriptions): () => void {
@@ -171,61 +158,24 @@ export class RoomDatabase implements RoomRepository {
     return (await get(child(this.roomRef(roomCode), "settings"))).val() as RoomSettings | null;
   }
 
-  async getAnswers(roomCode: string): Promise<Record<string, Answer>> {
-    return ((await get(child(this.stateRef(roomCode), "answers"))).val() as Record<string, Answer> | null) || {};
-  }
-
   async startGame(
     roomCode: string,
     settings: RoomSettings,
     phraseMap: Record<string, Phrase>,
-    customPhrases: Record<string, Phrase>,
     state: GameState,
   ): Promise<void> {
     await update(this.roomRef(roomCode), {
       settings,
-      phraseMap: { ...phraseMap },
-      customPhrases,
+      phraseMap,
+      state,
     });
-    await set(this.stateRef(roomCode), state);
-  }
-
-  async updatePhraseMapAndState(
-    roomCode: string,
-    phraseMap: Record<string, Phrase>,
-    state: GameState,
-  ): Promise<void> {
-    await update(this.roomRef(roomCode), { phraseMap });
-    await set(this.stateRef(roomCode), state);
-  }
-
-  async updateState(roomCode: string, patch: Partial<GameState>): Promise<void> {
-    await update(this.stateRef(roomCode), patch);
   }
 
   async transactionState(
     roomCode: string,
     updater: (current: GameState | null) => GameState | null | undefined,
-  ): Promise<boolean> {
+  ): Promise<{ committed: boolean; value: GameState | null }> {
     const result = await runTransaction(this.stateRef(roomCode), updater);
-    return result.committed;
-  }
-
-  async transactionAnswer(
-    roomCode: string,
-    playerId: string,
-    updater: (current: Answer | null) => Answer,
-  ): Promise<boolean> {
-    const result = await runTransaction(child(this.stateRef(roomCode), `answers/${playerId}`), updater);
-    return result.committed;
-  }
-
-  async transactionVote(
-    roomCode: string,
-    playerId: string,
-    updater: (current: string | null) => string,
-  ): Promise<boolean> {
-    const result = await runTransaction(child(this.stateRef(roomCode), `votes/${playerId}`), updater);
-    return result.committed;
+    return { committed: result.committed, value: (result.snapshot.val() as GameState | null) ?? null };
   }
 }

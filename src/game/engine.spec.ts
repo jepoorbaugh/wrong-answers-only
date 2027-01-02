@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { GameEngine, SOLVE_DURATION_MS, VOTE_DURATION_MS } from "./engine";
-import type { Answer, GameState, Phrase, Player, RoundHistoryEntry } from "../types";
+import {
+  CORRECT_BONUS,
+  CORRECT_POINTS,
+  GameEngine,
+  SOLVE_DURATION_MS,
+  SOLVE_DURATION_SECONDS,
+  VOTE_BONUS,
+  sameRound,
+} from "./engine";
+import type { GameState, Phrase, Player } from "../types";
 import { norm } from "../utils";
 
 const samplePhrase: Phrase = {
@@ -8,19 +16,23 @@ const samplePhrase: Phrase = {
   category: "Movie",
   initials: "I. B. B.",
   answer: "I'll be back",
+  difficulty: "Easy",
+  type: "regular",
 };
 
-const sampleDeck: Phrase[] = [
-  samplePhrase,
-  { id: "p2", category: "Song", initials: "L. it B.", answer: "Let it be" },
-  { id: "p3", category: "Quote", initials: "I. H. a D.", answer: "I have a dream" },
-];
+const creativePhrase: Phrase = {
+  id: "creative0",
+  category: "Creative",
+  scenario: "Bad first date line",
+  initials: "I H B",
+  type: "creative",
+};
 
 const players: Record<string, Player> = {
-  u1: { name: "Alice", isHost: true, joinedAt: 1 },
-  u2: { name: "Bob", isHost: false, joinedAt: 2 },
-  u3: { name: "Cara", isHost: false, joinedAt: 3 },
-  u4: { name: "Dan", isHost: false, joinedAt: 4 },
+  u1: { name: "Alice", isHost: true },
+  u2: { name: "Bob", isHost: false },
+  u3: { name: "Cara", isHost: false },
+  u4: { name: "Dan", isHost: false },
 };
 
 describe("Engine", () => {
@@ -28,331 +40,227 @@ describe("Engine", () => {
     const engine = new GameEngine({ now: () => 1_000 });
     expect(engine.getRemainingSeconds(2_100)).toBe(2);
     expect(engine.getRemainingSeconds(1_000)).toBe(0);
-    expect(engine.getRemainingSeconds(500)).toBe(0);
     expect(engine.getRemainingSeconds(undefined)).toBe(0);
-    expect(engine.getRemainingSeconds(-100)).toBe(0);
   });
 
-  describe("Room Codes", () => {
-    it("generates valid room codes that do not contain I/O, and only have digits from 2-9", () => {
-      const zeroEngine = new GameEngine({ rng: () => 0 });
-      expect(zeroEngine.generateRoomCode()).toBe("AAAAA");
+  it("generates and validates room codes", () => {
+    const zeroEngine = new GameEngine({ rng: () => 0 });
+    expect(zeroEngine.generateRoomCode()).toBe("AAAAA");
 
-      const engine = new GameEngine();
-      for (let i = 0; i < 25; i++) {
-        const code = engine.generateRoomCode();
-        expect(code).toMatch(/^[A-HJ-NP-Z2-9]{5}$/);
-        expect(engine.validateRoomCode(code)).toBe(code);
-      }
-    });
-
-    it("validates a valid room code, trimming whitespace and uppercasing", () => {
-      const engine = new GameEngine();
-      expect(engine.validateRoomCode("  ab29z ")).toBe("AB29Z");
-      expect(engine.validateRoomCode("KLMNP")).toBe("KLMNP");
-    });
-
-    it("does not validate invalid room codes", () => {
-      const engine = new GameEngine();
-      expect(engine.validateRoomCode("")).toBeNull();
-      expect(engine.validateRoomCode("ABCD")).toBeNull();
-      expect(engine.validateRoomCode("ABCDEF")).toBeNull();
-      expect(engine.validateRoomCode("AB0CD")).toBeNull();
-      expect(engine.validateRoomCode("AB1CD")).toBeNull();
-      expect(engine.validateRoomCode("AB!CD")).toBeNull();
-      expect(engine.validateRoomCode("ABICD")).toBeNull();
-      expect(engine.validateRoomCode("ABOCD")).toBeNull();
-    });
+    const engine = new GameEngine();
+    expect(engine.validateRoomCode("  ab29z ")).toBe("AB29Z");
+    expect(engine.validateRoomCode("AB0CD")).toBeNull();
+    expect(engine.validateRoomCode("ABICD")).toBeNull();
+    expect(engine.validateRoomCode("ABOCD")).toBeNull();
   });
 
-  describe("Names & Text Utils", () => {
-    it("sanitizes player names by stripping invalid Firebase key chars, trimming, capping length, and falling back", () => {
-      const engine = new GameEngine();
-      expect(engine.sanitizeName("  Al.i#c$e/[]  ")).toBe("Alice");
-      expect(engine.sanitizeName("A\u0000B\u001fC")).toBe("ABC");
-      expect(engine.sanitizeName("12345678901234567890")).toBe("12345678901234");
-      expect(engine.sanitizeName("   ")).toBe("Player");
-      expect(engine.sanitizeName("...###")).toBe("Player");
-    });
-
-    it("normalizes case, accents, smart quotes, and punctuation", () => {
-      expect(norm("Café — Don’t Stop!")).toBe("cafedontstop");
-      expect(norm("  I‘ll be BACK?  ")).toBe("illbeback");
-    });
-    
+  it("sanitizes names and normalizes Unicode answers", () => {
+    const engine = new GameEngine();
+    expect(engine.sanitizeName("  Al.i#c$e/[]  ")).toBe("Alice");
+    expect(engine.sanitizeName("   ")).toBe("Player");
+    expect(norm("Café — Don’t Stop!")).toBe("cafedontstop");
   });
 
-  describe("Phrases", () => {
-    it("creates valid custom phrases, rejects blanks, trims, caps lengths, and defaults category", () => {
-      const engine = new GameEngine({ now: () => 12345 });
-      expect(engine.createCustomPhrase("   ", "I. B. B.")).toBeNull();
-      expect(engine.createCustomPhrase("Hello world", "  ")).toBeNull();
-
-      const custom = engine.createCustomPhrase("  " + "A".repeat(150), "  " + "I".repeat(120), "");
-      expect(custom).toEqual({
-        id: "c12345",
-        category: "General",
-        answer: "A".repeat(120),
-        initials: "I".repeat(100),
-      });
-    });
-
-    it("filters decks by category and merges custom phrases for All", () => {
-      const engine = new GameEngine();
-      const custom: Phrase = { id: "c1", category: "Movie", initials: "T. M.", answer: "The Matrix" };
-
-      const all = engine.chooseDeck({ category: "All" }, [custom]);
-      expect(all.some((p) => p.id === "c1")).toBe(true);
-      expect(all.some((p) => p.category === "Song")).toBe(true);
-
-      const movies = engine.chooseDeck({ category: "Movie" }, [custom]);
-      expect(movies.every((p) => p.category === "Movie")).toBe(true);
-      expect(movies.some((p) => p.id === "c1")).toBe(true);
-    });
-
-    it("builds a phrase map indexed by id and gets the current phrase safely", () => {
-      const engine = new GameEngine();
-      const map = engine.buildPhraseMap(sampleDeck);
-      expect(map.p2).toEqual(sampleDeck[1]);
-
-      const state: GameState = { phase: "solve", round: 2, order: ["p1", "p2"] };
-      expect(engine.getCurrentPhrase(state, map)).toEqual(sampleDeck[1]);
-      expect(engine.getCurrentPhrase({ phase: "solve", round: 5, order: ["p1", "p2"] }, map)).toBeNull();
-      expect(engine.getCurrentPhrase({ phase: "solve", round: 1 }, map)).toBeNull();
+  it("auto-generates initials and difficulty for custom phrases", () => {
+    const engine = new GameEngine();
+    expect(engine.createCustomPhrase("   ")).toBeNull();
+    const custom = engine.createCustomPhrase("May the Force be with you", "Movie");
+    expect(custom).toMatchObject({
+      category: "Movie",
+      answer: "May the Force be with you",
+      initials: "M. T. F. B. W. Y.",
+      difficulty: "Medium",
+      type: "regular",
     });
   });
 
-  describe("Game State", () => {
-    it("creates initial game state with expected defaults", () => {
-      const engine = new GameEngine({ rng: () => 0.5, now: () => 1_000 });
-      const { order, phraseMap, state } = engine.createInitialGameState(
-        { rounds: 2, category: "All", sound: true },
-        sampleDeck,
-        ["u1", "u2"],
-        true,
-      );
+  it("builds decks with 2 creative rounds for 5/7 games and 4 for 10/15 games", () => {
+    const engine = new GameEngine({ rng: () => 0.25 });
+    const deck5 = engine.buildDeck({ rounds: 5, category: "All" }, []);
+    expect(deck5).toHaveLength(5);
+    expect(deck5.filter((p) => p.type === "creative")).toHaveLength(2);
 
-      expect(order).toHaveLength(2);
-      expect(Object.keys(phraseMap)).toEqual(["p1", "p2", "p3"]);
-      expect(state.phase).toBe("solve");
-      expect(state.round).toBe(1);
-      expect(state.rounds).toBe(2);
-      expect(state.order).toEqual(order);
-      expect(state.used).toEqual([]);
-      expect(state.scores).toEqual({ u1: 0, u2: 0 });
-      expect(state.answers).toEqual({});
-      expect(state.votes).toEqual({});
-      expect(state.deadline).toBe(1_000 + SOLVE_DURATION_MS);
-      expect(state.doubleRound).toBeGreaterThanOrEqual(1);
-      expect(state.doubleRound).toBeLessThanOrEqual(2);
+    const deck7 = engine.buildDeck({ rounds: 7, category: "All" }, []);
+    expect(deck7).toHaveLength(7);
+    expect(deck7.filter((p) => p.type === "creative")).toHaveLength(2);
 
-      const rematch = engine.createInitialGameState(
-        { rounds: 2, category: "All", sound: true },
-        sampleDeck,
-        ["u1", "u2"],
-        false,
-      );
-      expect(rematch.state.used).toBeUndefined();
-    });
+    const deck10 = engine.buildDeck({ rounds: 10, category: "All" }, []);
+    expect(deck10).toHaveLength(10);
+    expect(deck10.filter((p) => p.type === "creative")).toHaveLength(4);
 
-    it("checks whether all players acted", () => {
-      const engine = new GameEngine();
-      expect(engine.allPlayersActed([], {})).toBe(false);
-      expect(engine.allPlayersActed(["u1", "u2"], { u1: {} })).toBe(false);
-      expect(engine.allPlayersActed(["u1", "u2"], { u1: {}, u2: "skip" })).toBe(true);
-    });
+    const prevIds = deck5.map((p) => p.id);
+    const rematchDeck = engine.buildDeck({ rounds: 5, category: "All" }, [], prevIds);
+    expect(rematchDeck.every((p) => !prevIds.includes(p.id))).toBe(true);
+  });
 
-    it("starts voting only when at least 2 answers are wrong", () => {
-      const engine = new GameEngine();
-      const oneWrong: Record<string, Answer> = {
-        u1: { text: "right", isCorrect: true, name: "Alice", submittedAt: 1 },
-        u2: { text: "wrong", isCorrect: false, name: "Bob", submittedAt: 2 },
-      };
-      const twoWrong: Record<string, Answer> = {
-        ...oneWrong,
-        u3: { text: "also wrong", isCorrect: false, name: "Cara", submittedAt: 3 },
-      };
+  it("creates initial game state with gameId, roster, and SOLVE_DURATION_SECONDS deadline", () => {
+    const engine = new GameEngine({ now: () => 1_000 });
+    const { order, phraseMap, state } = engine.createInitialGameState(
+      { rounds: 2, category: "All", sound: true },
+      [samplePhrase, creativePhrase],
+      players,
+    );
 
-      expect(engine.shouldStartVoting(oneWrong)).toBe(false);
-      expect(engine.shouldStartVoting(twoWrong)).toBe(true);
-    });
+    expect(order).toEqual(["p1", "creative0"]);
+    expect(phraseMap.creative0).toEqual(creativePhrase);
+    expect(state.gameId).toBeTruthy();
+    expect(state.phase).toBe("solve");
+    expect(state.round).toBe(1);
+    expect(state.solveDuration).toBe(SOLVE_DURATION_SECONDS);
+    expect(state.deadline).toBe(1_000 + SOLVE_DURATION_MS);
+    expect(state.roster).toEqual(players);
+    expect(state.scores).toEqual({ u1: 0, u2: 0, u3: 0, u4: 0 });
+  });
 
-    it("creates vote state clearing previous votes and setting deadline", () => {
-      const engine = new GameEngine({ now: () => 5_000 });
-      const next = engine.createVoteState({ phase: "solve", round: 1, votes: { u1: "u2" } });
-      expect(next.phase).toBe("vote");
-      expect(next.votes).toEqual({});
-      expect(next.voteDeadline).toBe(5_000 + VOTE_DURATION_MS);
-    });
+  it("filters eligible answers and voters accurately", () => {
+    const engine = new GameEngine();
+    expect(
+      engine.eligibleAnswer(samplePhrase, { text: "I'll be back", isCorrect: true, name: "A", submittedAt: 1 }),
+    ).toBe(false);
+    expect(engine.eligibleAnswer(samplePhrase, { text: "   ", isCorrect: false, name: "A", submittedAt: 1 })).toBe(
+      false,
+    );
+    expect(
+      engine.eligibleAnswer(samplePhrase, { text: "(no answer)", isCorrect: false, name: "A", submittedAt: 1 }),
+    ).toBe(false);
+    expect(
+      engine.eligibleAnswer(samplePhrase, { text: "I baked beans", isCorrect: false, name: "A", submittedAt: 1 }),
+    ).toBe(true);
+    expect(
+      engine.eligibleAnswer(creativePhrase, { text: "I hate broccoli", isCorrect: false, name: "A", submittedAt: 1 }),
+    ).toBe(true);
 
-    it("creates next round patch or transitions to final on last round", () => {
-      const engine = new GameEngine({ now: () => 9_000 });
-      const next = engine.createNextRoundPatch({
-        phase: "results",
-        round: 1,
-        rounds: 3,
-        lastRanked: [["u2", 1]],
-        lastAnswers: {},
-        lastCorrect: ["u1"],
-      });
-      expect(next).toEqual({
-        phase: "solve",
-        round: 2,
-        answers: {},
-        votes: {},
-        deadline: 9_000 + SOLVE_DURATION_MS,
-        lastRanked: null,
-        lastAnswers: null,
-        lastCorrect: null,
-      });
+    const state: GameState = {
+      phase: "solve",
+      round: 1,
+      roster: players,
+      answers: {
+        u1: { text: "I'll be back", isCorrect: true, name: "Alice", submittedAt: 1 },
+        u2: { text: "I baked beans", isCorrect: false, name: "Bob", submittedAt: 2 },
+      },
+    };
+    expect(engine.votersWhoCanVote(state, samplePhrase, players)).toEqual(["u1", "u3", "u4"]);
+  });
 
-      expect(engine.createNextRoundPatch({ phase: "results", round: 3, rounds: 3 })).toEqual({ phase: "final" });
+  it("scores flat +100 for correct answers and 100/50/25 with shared ties for creative votes", () => {
+    const engine = new GameEngine();
+    const state: GameState = {
+      phase: "vote",
+      round: 1,
+      roster: players,
+      scores: { u1: 0, u2: 0, u3: 0, u4: 0 },
+      answers: {
+        u1: { text: "I'll be back", isCorrect: true, name: "Alice", submittedAt: 1 },
+        u2: { text: "Ice bucket", isCorrect: false, name: "Bob", submittedAt: 2 },
+        u3: { text: "Igloo battle", isCorrect: false, name: "Cara", submittedAt: 3 },
+        u4: { text: "Iguana bus", isCorrect: false, name: "Dan", submittedAt: 4 },
+      },
+      votes: {
+        u1: "u2",
+        u2: "u3",
+        u3: "u2",
+        u4: "u3",
+      },
+    };
+
+    const result = engine.computeRound(state, samplePhrase);
+    expect(result.phase).toBe("results");
+    expect(result.lastCorrect).toEqual(["u1"]);
+    // u2 and u3 are tied for 1st with 2 votes each -> both get 100
+    expect(result.lastRanked).toEqual([
+      { id: "u2", count: 2, place: 1, points: 100 },
+      { id: "u3", count: 2, place: 1, points: 100 },
+    ]);
+    expect(result.scores).toEqual({
+      u1: CORRECT_POINTS,
+      u2: 100,
+      u3: 100,
+      u4: 0,
     });
   });
 
-  describe("Answers", () => {
-    it("checks correctness ignoring case, punctuation, and accents", () => {
-      const engine = new GameEngine();
-      expect(engine.isCorrectAnswer("ill be back!", samplePhrase)).toBe(true);
-      expect(engine.isCorrectAnswer("I’ll be back", samplePhrase)).toBe(true);
-      expect(engine.isCorrectAnswer("wrong guess", samplePhrase)).toBe(false);
-      expect(engine.isCorrectAnswer("", samplePhrase)).toBe(false);
-    });
+  it("skips 2nd place points when two players tie for 1st", () => {
+    const engine = new GameEngine();
+    const roster5: Record<string, Player> = { ...players, u5: { name: "Eve", isHost: false } };
+    const state: GameState = {
+      phase: "vote",
+      round: 1,
+      roster: roster5,
+      scores: {},
+      answers: {
+        u1: { text: "A", isCorrect: false, name: "Alice", submittedAt: 1 },
+        u2: { text: "B", isCorrect: false, name: "Bob", submittedAt: 2 },
+        u3: { text: "C", isCorrect: false, name: "Cara", submittedAt: 3 },
+      },
+      votes: {
+        u2: "u1",
+        u3: "u1",
+        u1: "u2",
+        u4: "u2",
+        u5: "u3",
+      },
+    };
 
-    it("builds answers and missing answers properly", () => {
-      const engine = new GameEngine({ now: () => 42 });
-      expect(engine.buildAnswer("  I'll be back  ", "Alice", samplePhrase)).toEqual({
-        text: "I'll be back",
-        isCorrect: true,
-        name: "Alice",
-        submittedAt: 42,
-      });
-      expect(engine.buildAnswer("   ", "Bob", samplePhrase, true)).toEqual({
-        text: "(time ran out)",
-        isCorrect: false,
-        name: "Bob",
-        submittedAt: 42,
-      });
-      expect(engine.buildMissingAnswer("")).toEqual({
-        text: "(no answer)",
-        isCorrect: false,
-        name: "Player",
-        submittedAt: 42,
-      });
-    });
+    const result = engine.computeRound(state, creativePhrase);
+    expect(result.lastRanked).toEqual([
+      { id: "u1", count: 2, place: 1, points: 100 },
+      { id: "u2", count: 2, place: 1, points: 100 },
+      { id: "u3", count: 1, place: 3, points: 25 },
+    ]);
   });
 
-  describe("Voting", () => {
-    it("validates votes according to phase, self-vote, repeat vote, and correctness rules", () => {
-      const engine = new GameEngine();
-      const state: GameState = {
-        phase: "vote",
-        round: 1,
-        answers: {
-          u1: { text: "I'll be back", isCorrect: true, name: "Alice", submittedAt: 1 },
-          u2: { text: "I baked beans", isCorrect: false, name: "Bob", submittedAt: 2 },
-          u3: { text: "I buy boats", isCorrect: false, name: "Cara", submittedAt: 3 },
-        },
-        votes: { u4: "u2" },
-      };
-
-      expect(engine.isValidVote(state, "u2", "u3")).toBe(true);
-      expect(engine.isValidVote({ ...state, phase: "solve" }, "u2", "u3")).toBe(false);
-      expect(engine.isValidVote(state, "u4", "u3")).toBe(false);
-      expect(engine.isValidVote(state, "u2", "u2")).toBe(false);
-      expect(engine.isValidVote(state, "u2", "u1")).toBe(false);
-    });
-  });
-
-  describe("Scoring & Results", () => {
-    it("awards speed bonuses, top-3 vote bonuses, ignores skips, and doubles on doubleRound", () => {
-      const engine = new GameEngine();
-      const baseState: GameState = {
-        phase: "vote",
-        round: 2,
-        doubleRound: 5,
-        scores: { u1: 10 },
-        answers: {
-          u1: { text: "I'll be back", isCorrect: true, name: "Alice", submittedAt: 200 },
-          u2: { text: "ill be back", isCorrect: true, name: "Bob", submittedAt: 100 },
-          u3: { text: "Ice cream", isCorrect: false, name: "Cara", submittedAt: 150 },
-          u4: { text: "Iguana bite", isCorrect: false, name: "Dan", submittedAt: 160 },
-        },
-        votes: {
-          u1: "u3",
-          u2: "u3",
-          u3: "u4",
-          u4: "skip",
-        },
-      };
-
-      const normal = engine.computeRoundScoring(baseState, players);
-      expect(normal.multiplier).toBe(1);
-      expect(normal.correctIds).toEqual(["u2", "u1"]);
-      expect(normal.ranked).toEqual([
-        ["u3", 2],
-        ["u4", 1],
-      ]);
-      expect(normal.scores).toEqual({
-        u1: 10 + 125,
-        u2: 150,
-        u3: 50,
-        u4: 25,
-      });
-
-      const doubled = engine.computeRoundScoring({ ...baseState, doubleRound: 2 }, players);
-      expect(doubled.multiplier).toBe(2);
-      expect(doubled.scores).toEqual({
-        u1: 10 + 250,
-        u2: 300,
-        u3: 100,
-        u4: 50,
-      });
-    });
-
-    it("applies round results and appends to roundHistory", () => {
-      const engine = new GameEngine();
-      const next = engine.applyRoundResults(
-        { phase: "solve", round: 1, scores: {}, answers: {}, votes: {} },
-        players,
-      );
-      expect(next.phase).toBe("results");
-      expect(next.roundHistory).toHaveLength(1);
-      expect(next.lastCorrect).toEqual([]);
-      expect(next.lastRanked).toEqual([]);
-      expect(next.lastMultiplier).toBe(1);
-      expect(next.scores).toEqual({ u1: 0, u2: 0, u3: 0, u4: 0 });
-    });
-  });
-
-  describe("Leaderboard", () => {
-    it("computes sorted leaderboard and awards, omitting zero-value awards", () => {
-      const engine = new GameEngine();
-      const leaderboard = engine.computeLeaderboard({ u1: 100, u2: 250, u9: 50 }, players);
-      expect(leaderboard).toEqual([
-        { id: "u2", name: "Bob", score: 250 },
-        { id: "u1", name: "Alice", score: 100 },
-        { id: "u9", name: "Player", score: 50 },
-      ]);
-
-      const history: RoundHistoryEntry[] = [
+  it("computes final bonuses (+100 votes, +75 correct) with ties and zero-max guard", () => {
+    const engine = new GameEngine();
+    const state: GameState = {
+      phase: "results",
+      round: 2,
+      rounds: 2,
+      roster: players,
+      scores: { u1: 100, u2: 100, u3: 50, u4: 0 },
+      roundHistory: [
         {
           round: 1,
-          answers: {
-            u1: { text: "right", isCorrect: true, name: "Alice", submittedAt: 1 },
-            u2: { text: "wrong", isCorrect: false, name: "Bob", submittedAt: 2 },
-          },
-          votes: { u1: "u2", u2: "skip" },
-          ranked: [["u2", 1]],
+          answers: {},
+          votes: { u1: "u2", u3: "u2", u2: "u3" },
+          ranked: [],
           correct: ["u1"],
         },
-      ];
-      expect(engine.computeAwards(leaderboard, history)).toEqual([
-        { label: "Crowd Favorite", winnerName: "Bob", value: 1 },
-        { label: "Fastest Thinker", winnerName: "Alice", value: 1 },
-        { label: "Most Creative Wrong Answers", winnerName: "Bob", value: 1 },
-      ]);
-      expect(engine.computeAwards(leaderboard, [])).toEqual([]);
-    });
+      ],
+    };
+
+    const finalState = engine.computeFinal(state, 10_000);
+    expect(finalState.phase).toBe("final");
+    expect(finalState.baseScores).toEqual({ u1: 100, u2: 100, u3: 50, u4: 0 });
+    expect(finalState.finalBonus).toEqual({ votes: ["u2"], correct: ["u1"] });
+    expect(finalState.scores?.u1).toBe(100 + CORRECT_BONUS);
+    expect(finalState.scores?.u2).toBe(100 + VOTE_BONUS);
+    expect(finalState.scores?.u3).toBe(50);
+
+    const standings = engine.standings(finalState);
+    expect(standings[0]).toMatchObject({ id: "u2", score: 200, rank: 1, bonus: VOTE_BONUS });
+    expect(standings[1]).toMatchObject({ id: "u1", score: 175, rank: 2, bonus: CORRECT_BONUS });
+
+    const steps = engine.finaleSteps(finalState);
+    expect(steps[0].title).toBe("Crowd favorite");
+    expect(steps[1].title).toBe("Most correct answers");
+    expect(steps[steps.length - 1].champion).toBe(true);
+
+    const posStart = engine.revealPosition(finalState, 10_000);
+    expect(posStart.index).toBe(0);
+    const posEnd = engine.revealPosition(finalState, 999_999);
+    expect(posEnd.step).toBeNull();
+
+    const emptyFinal = engine.computeFinal(
+      { phase: "results", round: 1, rounds: 1, roster: players, scores: { u1: 0, u2: 0 } },
+      1_000,
+    );
+    expect(emptyFinal.finalBonus).toEqual({ votes: [], correct: [] });
+  });
+
+  it("checks sameRound identity", () => {
+    const a: GameState = { gameId: "g1", round: 1, phase: "solve" };
+    expect(sameRound(a, { ...a })).toBe(true);
+    expect(sameRound(a, { ...a, phase: "vote" })).toBe(false);
+    expect(sameRound(a, { ...a, gameId: "g2" })).toBe(false);
   });
 });

@@ -5,7 +5,7 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
         <meta name="theme-color" content="#171326" />
-        <metanvm 
+        <meta
             name="description"
             content="A chaotic multiplayer party game. Guess the famous phrase, then vote for the funniest wrong answer."
         />
@@ -31,7 +31,53 @@
                 <p class="hint center">
                     One person creates a room and shares the 5-character code. Everyone plays on their own phone.
                 </p>
+                <button id="showRules" class="secondary">How to play — read the rules</button>
                 <p id="connection" class="tiny center">Connecting…</p>
+            </section>
+
+            <section id="rules" class="panel hidden">
+                <h2 class="sectiontitle">How to play</h2>
+                <ol class="ruleslist">
+                    <li>
+                        <strong>Join a team.</strong> One player creates a room and shares the five-character code.
+                        Everyone else joins with that code.
+                    </li>
+                    <li>
+                        <strong>Read the clue.</strong> In a regular round, the clue shows the first letter of every
+                        word in a famous phrase. The category gives you a hint and the EASY, MEDIUM or HARD label tells
+                        you how challenging it is. Every answer round lasts <strong>40 seconds</strong>.
+                    </li>
+                    <li>
+                        <strong>Lock in your answer.</strong> Submit one answer before time runs out. Try the real
+                        phrase, or make up a funny answer that fits the initials. If a clue is hard, go creative right
+                        away.
+                    </li>
+                    <li>
+                        <strong>Vote for the funniest wrong answer.</strong> You have 15 seconds to vote for your
+                        favorite eligible wrong answer. You cannot vote for yourself. If you run out of time, no vote is
+                        counted.
+                    </li>
+                    <li>
+                        <strong>Creative round!</strong> Some rounds are clearly marked “WRONG ANSWERS ONLY.” Read the
+                        funny scenario and invent a response using the displayed initials. Each letter starts a word; no
+                        words are predetermined. There is no correct answer. Short games have 2 creative rounds; longer
+                        games have 4.
+                    </li>
+                    <li>
+                        <strong>Earn points.</strong> A correct regular answer earns 100 points. Creative voting earns
+                        100 for first, 50 for second, and 25 for third. Tied players share the same placement and
+                        points; the next placement is skipped as appropriate. Only answers that receive votes earn
+                        creative points.
+                    </li>
+                    <li>
+                        <strong>Final bonuses.</strong> At the end, the player with the most votes across the game gets
+                        100 bonus points. The player with the most correct regular answers gets 75 bonus points. Ties
+                        receive the same bonus; no bonus is awarded if nobody earned any votes or correct answers. Watch
+                        the awards and standings reveal to see who wins!
+                    </li>
+                </ol>
+                <p class="hint">Be funny, be kind, and don't take the answers too seriously. The host starts each round.</p>
+                <button id="backFromRules" class="mint">Back to join / create a team</button>
             </section>
 
             <section id="lobby" class="panel hidden">
@@ -63,7 +109,8 @@
                     <label class="toggle"><input id="soundOn" type="checkbox" checked /> Sound effects</label>
                     <button id="addCustom" class="secondary">Add a custom phrase</button>
                     <p class="tiny">
-                        Custom phrases are added to this room's game. Include the full answer and initials clue.
+                        Custom phrases are added to this room's game. Enter the full answer; initials are generated
+                        automatically.
                     </p>
                     <button id="start" class="mint">Start the chaos!</button>
                 </div>
@@ -75,13 +122,18 @@
                 <div class="row">
                     <div>
                         <div class="eyebrow">Round <span id="roundNo">1</span> / <span id="roundTotal">7</span></div>
-                        <div id="category" class="tiny"></div>
+                        <div id="category" class="category-label"></div>
+                        <div id="difficulty" class="difficulty-label"></div>
                     </div>
-                    <div class="center"><span id="roundBadge" class="pill">NORMAL ROUND</span></div>
+                    <div class="center"><span id="roundBadge" class="pill">REGULAR ROUND</span></div>
+                </div>
+                <div id="creativePrompt" class="creative-prompt hidden">
+                    <div id="scenario"></div>
+                    <p>Make up a funny answer using these initials:</p>
                 </div>
                 <div class="phrase center" id="clue"></div>
                 <div id="solveArea">
-                    <div id="timer" class="timer center">30</div>
+                    <div id="timer" class="timer center">40</div>
                     <div class="progress"><div id="timeBar" style="width: 100%"></div></div>
                     <textarea id="answer" maxlength="120" placeholder="Type what you think the phrase is…"></textarea>
                     <button id="submit" class="mint">Lock in my answer</button>
@@ -92,8 +144,7 @@
                     <p class="hint center">Answers are anonymous. No voting for yourself.</p>
                     <div id="voteList"></div>
                     <p id="voteMessage" class="hint center"></p>
-                    <button id="skipVote" class="secondary">Skip my vote</button>
-                    <div class="tiny center" id="voteClock"></div>
+                    <div class="vote-clock center" id="voteClock" aria-live="off"></div>
                 </div>
                 <div id="resultsArea" class="hidden">
                     <h3 class="center">Round recap</h3>
@@ -104,18 +155,34 @@
             </section>
 
             <section id="final" class="panel hidden">
-                <div class="center">
-                    <div class="eyebrow">That's a wrap</div>
-                    <div class="winner" id="champion">🏆 Champion!</div>
-                    <h2>Final leaderboard</h2>
+                <div id="finale" class="finale center hidden" aria-live="polite">
+                    <div class="eyebrow" id="finaleStage">The awards</div>
+                    <div id="finaleCard" class="finale-card">
+                        <div id="finaleIcon" class="finale-icon"></div>
+                        <div id="finaleTitle" class="finale-title"></div>
+                        <div id="finaleName" class="finale-name"></div>
+                        <div id="finalePoints" class="finale-points"></div>
+                        <p id="finaleDetail" class="hint"></p>
+                    </div>
+                    <div class="progress"><div id="finaleBar" style="width: 0%"></div></div>
+                    <p id="finaleProgress" class="tiny"></p>
+                    <button id="advanceFinale" class="gold hidden">Next reveal</button>
+                    <button id="viewLeaderboard" class="secondary">View full leaderboard</button>
                 </div>
-                <div id="finalScores"></div>
-                <div id="awards"></div>
-                <button id="rematch" class="mint">Rematch with this crew</button>
-                <button id="newRoom" class="secondary">Start a new room</button>
+                <div id="leaderboard" class="hidden">
+                    <div class="center">
+                        <div class="eyebrow">That's a wrap</div>
+                        <div class="winner" id="champion">🏆 Champion!</div>
+                        <h2>Final leaderboard</h2>
+                    </div>
+                    <div id="finalScores"></div>
+                    <div id="awards"></div>
+                    <button id="rematch" class="mint">Rematch with this crew</button>
+                    <button id="newRoom" class="secondary">Start a new room</button>
+                </div>
             </section>
 
-            <div class="footer">Wrong Answers Only • Be clever. Be quick. Be spectacularly wrong.</div>
+            <div class="footer">Wrong Answers Only • V6</div>
         </main>
         <div id="toast" class="toast hidden"></div>
         <script type="module" src="/src/main.ts"></script>

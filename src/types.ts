@@ -2,11 +2,16 @@ export type Category = "Movie" | "Song" | "Quote" | "Bible" | "Sports" | "Genera
 
 export type CategoryFilter = "All" | Category;
 
+export type Difficulty = "Easy" | "Medium" | "Hard";
+
 export interface Phrase {
   id: string;
   category: string;
   initials: string;
-  answer: string;
+  answer?: string;
+  difficulty?: Difficulty;
+  type?: "regular" | "creative";
+  scenario?: string;
 }
 
 export interface RoomSettings {
@@ -18,7 +23,7 @@ export interface RoomSettings {
 export interface Player {
   name: string;
   isHost: boolean;
-  joinedAt: number | object;
+  joinedAt?: number | object;
 }
 
 export interface Answer {
@@ -26,37 +31,61 @@ export interface Answer {
   isCorrect: boolean;
   name: string;
   submittedAt: number;
+  noAnswer?: boolean;
 }
 
 export type GamePhase = "lobby" | "solve" | "vote" | "results" | "final";
 
+export interface RankedAnswer {
+  id: string;
+  count: number;
+  place: number;
+  points: number;
+}
+
 export interface RoundHistoryEntry {
   round: number;
+  creative?: boolean;
   answers: Record<string, Answer>;
   votes: Record<string, string>;
-  ranked: [string, number][];
+  ranked: RankedAnswer[];
   correct: string[];
 }
 
+export interface FinalBonus {
+  votes: string[];
+  correct: string[];
+}
+
+export interface FinalPlayerStats {
+  votes: number;
+  correct: number;
+}
+
 export interface GameState {
+  gameId?: string;
   phase: GamePhase;
   round: number;
   rounds?: number;
   order?: string[];
-  used?: string[];
+  roster?: Record<string, Player>;
   scores?: Record<string, number>;
-  answers?: Record<string, Answer>;
-  votes?: Record<string, string>;
+  baseScores?: Record<string, number>;
+  answers?: Record<string, Answer> | null;
+  votes?: Record<string, string> | null;
+  voteOrder?: string[] | null;
   deadline?: number;
-  voteDeadline?: number;
-  doubleRound?: number;
+  voteDeadline?: number | null;
+  solveDuration?: number;
   roundHistory?: RoundHistoryEntry[];
-  lastRanked?: [string, number][] | null;
+  lastRanked?: RankedAnswer[] | null;
   lastAnswers?: Record<string, Answer> | null;
   lastCorrect?: string[] | null;
-  lastMultiplier?: number;
+  finalBonus?: FinalBonus;
+  finalStats?: Record<string, FinalPlayerStats>;
+  finaleStartedAt?: number;
 }
 
 export type SoundKind = "win" | "tick" | "vote" | "submit";
 
-export type ScreenId = "join" | "lobby" | "game" | "final";
+export type ScreenId = "join" | "rules" | "lobby" | "game" | "final";

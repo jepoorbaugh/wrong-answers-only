@@ -1,11 +1,12 @@
 import { initFirebase } from "./server/firebase";
 import { GameController } from "./game/controller";
-import { GameEngine } from "./game/engine";
+import { GAME_VERSION, GameEngine } from "./game/engine";
 import { UI } from "./ui";
 import { RoomDatabase } from "./server/roomDb";
 
 const ui = new UI();
-const engine = new GameEngine();
+let serverNow: () => number = () => Date.now();
+const engine = new GameEngine({ now: () => serverNow() });
 const controller = new GameController(ui, engine);
 
 controller.bindUI();
@@ -13,8 +14,9 @@ controller.bindUI();
 async function init(): Promise<void> {
   try {
     const client = await initFirebase();
+    serverNow = client.getServerNow;
     controller.attachRepository(new RoomDatabase(client.db, client.user.uid));
-    ui.setConnectionStatus("Connected. Ready to play!");
+    ui.setConnectionStatus(`Connected. Ready to play! · V${GAME_VERSION}`);
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     if (message.startsWith("Setup needed:")) {

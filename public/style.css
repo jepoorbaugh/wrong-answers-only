@@ -347,3 +347,241 @@ button:disabled {
   flex-wrap: wrap;
   margin: 10px 0;
 }
+
+.category-label {
+  font-size: clamp(1.2rem, 5vw, 1.75rem);
+  font-weight: 950;
+  line-height: 1.13;
+  letter-spacing: 0;
+  color: var(--gold);
+  margin-top: 4px;
+}
+
+.difficulty-label {
+  font-size: 1rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.35;
+  color: var(--mint);
+  margin-top: 2px;
+}
+
+.difficulty-label[data-level="Easy"] {
+  color: var(--mint);
+}
+
+.difficulty-label[data-level="Medium"] {
+  color: var(--gold);
+}
+
+.difficulty-label[data-level="Hard"] {
+  color: #ff9aaa;
+}
+
+.ruleslist {
+  padding-left: 22px;
+}
+
+.ruleslist li {
+  margin: 12px 0;
+}
+
+.ruleslist strong {
+  color: var(--gold);
+}
+
+.answer-reveal {
+  padding: 18px;
+  border: 2px solid var(--mint);
+  border-radius: 16px;
+  background: #15382f;
+  text-align: center;
+  margin: 12px 0 18px;
+  font-size: 1.05rem;
+}
+
+.answer-reveal strong {
+  display: block;
+  color: var(--mint);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.correct-phrase {
+  font-size: clamp(1.5rem, 6vw, 2.25rem);
+  line-height: 1.25;
+  font-weight: 950;
+  color: #fff;
+}
+
+.bonusline {
+  padding: 10px;
+  border-radius: 12px;
+  background: #332b46;
+  color: var(--gold);
+  text-align: center;
+  font-weight: 850;
+}
+
+#game.creative #category {
+  color: var(--gold);
+  font-size: clamp(1.3rem, 6vw, 2rem);
+}
+
+#game.creative #roundBadge {
+  color: #352300;
+  background: var(--gold);
+}
+
+#game.creative #clue {
+  font-size: clamp(2rem, 9vw, 3.1rem);
+  letter-spacing: 0.1em;
+  color: var(--mint);
+  margin: 12px 0 18px;
+}
+
+.creative-prompt {
+  border: 1px solid #9d7743;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #3e2b39, #302238);
+  text-align: center;
+  padding: 18px 14px;
+  margin: 18px 0 10px;
+}
+
+#scenario {
+  font-size: clamp(1.25rem, 5.3vw, 1.8rem);
+  line-height: 1.2;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+  color: #fff;
+}
+
+.creative-prompt p {
+  font-size: 0.9rem;
+  color: #f4d69b;
+  margin: 10px 0 0;
+}
+
+.vote-clock {
+  color: var(--gold);
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin: 14px 0;
+}
+
+.answer button {
+  flex-shrink: 0;
+}
+
+.scoreline span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.scoreline strong {
+  white-space: nowrap;
+}
+
+.finale-card {
+  position: relative;
+  min-height: 340px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 0%, #59408a, #211a36 65%);
+  border: 1px solid #65508c;
+  border-radius: 20px;
+  margin: 15px 0;
+  padding: 24px 12px;
+}
+
+.finale-card.reveal {
+  animation: reveal 0.48s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0.2;
+    transform: translateY(12px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.finale-card.champion-card {
+  background: radial-gradient(ellipse at 50% 15%, #68502d, #291e31 70%);
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 34px #ffd16644;
+}
+
+.finale-icon {
+  font-size: clamp(2.6rem, 12vw, 4.3rem);
+  line-height: 1;
+}
+
+.finale-title {
+  color: var(--gold);
+  font-size: clamp(1rem, 4.5vw, 1.3rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 950;
+}
+
+.finale-name {
+  font-size: clamp(1.65rem, 8vw, 3.3rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-weight: 950;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.finale-points {
+  font-size: clamp(1.6rem, 7vw, 2.7rem);
+  font-weight: 900;
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+
+#finaleDetail {
+  margin: 0;
+}
+
+.finale .progress > div {
+  background: linear-gradient(90deg, var(--gold), var(--pink));
+}
+
+@media (max-width: 360px) {
+  .panel {
+    padding: 16px;
+  }
+  .row {
+    gap: 6px;
+  }
+  .pill {
+    font-size: 0.65rem;
+  }
+  .answer {
+    padding: 10px;
+    gap: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .confetti {
+    display: none;
+  }
+}

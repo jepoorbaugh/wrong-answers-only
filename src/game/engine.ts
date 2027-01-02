@@ -1,50 +1,81 @@
-import { chooseDeck } from "../phrases";
-import type { Answer, GameState, Phrase, Player, RoomSettings, RoundHistoryEntry } from "../types";
-import { cleanName, norm } from "../utils";
+import { buildCreativePhrases, chooseDeck } from "../phrases";
+import type {
+  Answer,
+  FinalBonus,
+  FinalPlayerStats,
+  GameState,
+  Phrase,
+  Player,
+  RankedAnswer,
+  RoomSettings,
+  RoundHistoryEntry,
+} from "../types";
+import { cleanName, getDifficulty, makeInitials, norm, ordinal, uniqueId, words } from "../utils";
 
-export const SOLVE_DURATION_MS = 30_000;
-export const VOTE_DURATION_MS = 15_000;
+export const GAME_VERSION = 6;
+export const SOLVE_DURATION_SECONDS = 40;
+export const VOTE_DURATION_SECONDS = 15;
+export const SOLVE_DURATION_MS = SOLVE_DURATION_SECONDS * 1000;
+export const VOTE_DURATION_MS = VOTE_DURATION_SECONDS * 1000;
 export const DEFAULT_ROUNDS = 7;
+
+export const CORRECT_POINTS = 100;
+export const CREATIVE_POINTS: readonly number[] = [100, 50, 25];
+export const VOTE_BONUS = 100;
+export const CORRECT_BONUS = 75;
 
 export interface GameEngineOptions {
   rng?: () => number;
   now?: () => number;
 }
 
-export interface RoundScoringResult {
-  scores: Record<string, number>;
-  ranked: [string, number][];
-  correctIds: string[];
-  multiplier: number;
-  historyEntry: RoundHistoryEntry;
-}
-
-export interface LeaderboardEntry {
+export interface StandingEntry {
   id: string;
   name: string;
   score: number;
+  rank: number;
+  bonus: number;
 }
 
-export interface PlayerStats {
+export interface FinaleStep {
+  stage: string;
+  title: string;
+  icon: string;
   name: string;
-  votes: number;
-  correct: number;
-  wrong: number;
+  points: string;
+  detail: string;
+  ms: number;
+  champion?: boolean;
 }
 
-export interface Award {
-  label: string;
-  winnerName: string;
-  value: number;
+export interface RevealPosition {
+  steps: FinaleStep[];
+  index: number;
+  step: FinaleStep | null;
+  start: number;
+  progress: number;
+}
+
+function asList<T>(value: T[] | Record<string, T> | null | undefined): T[] {
+  if (!value) return [];
+  return Array.isArray(value) ? value.filter((x) => x != null) : Object.values(value).filter((x) => x != null);
+}
+
+export function sameRound(a: GameState | null | undefined, b: GameState | null | undefined): boolean {
+  return !!(a && b && a.gameId === b.gameId && a.round === b.round && a.phase === b.phase);
 }
 
 export class GameEngine {
   private readonly rng: () => number;
-  private readonly now: () => number;
+  private readonly nowFn: () => number;
 
   constructor(options: GameEngineOptions = {}) {
     this.rng = options.rng ?? Math.random;
-    this.now = options.now ?? Date.now;
+    this.nowFn = options.now ?? Date.now;
+  }
+
+  now(): number {
+    return this.nowFn();
   }
 
   sanitizeName(raw: string): string {
@@ -74,16 +105,32 @@ export class GameEngine {
     return chooseDeck(settings, customPhrases);
   }
 
-  createCustomPhrase(answer: string, initials: string, category = "General"): Phrase | null {
-    const trimmedAnswer = answer.trim();
-    const trimmedInitials = initials.trim();
-    if (!trimmedAnswer || !trimmedInitials) return null;
+  buildDeck(
+    settings: Pick<RoomSettings, "rounds" | "category">,
+    customPhrases: Phrase[],
+    previousIds: string[] = [],
+  ): Phrase[] {
+    const creativeCount = settings.rounds >= 10 ? 4 : 2;
+    const freshFirst = (pool: Phrase[]) => [
+      ...this.shuffle(pool.filter((p) => !previousIds.includes(p.id))),
+      ...this.shuffle(pool.filter((p) => previousIds.includes(p.id))),
+    ];
+    const normal = freshFirst(chooseDeck(settings, customPhrases)).slice(0, settings.rounds - creativeCount);
+    const creative = freshFirst(buildCreativePhrases()).slice(0, creativeCount);
+    return this.shuffle([...normal, ...creative]);
+  }
+
+  createCustomPhrase(answer: string, category = "General"): Phrase | null {
+    const trimmedAnswer = answer.trim().slice(0, 120);
+    if (!trimmedAnswer || !words(trimmedAnswer).length) return null;
 
     return {
-      id: `c${this.now()}`,
+      id: `c${uniqueId()}`,
       category: category || "General",
-      answer: trimmedAnswer.slice(0, 120),
-      initials: trimmedInitials.slice(0, 100),
+      answer: trimmedAnswer,
+      initials: makeInitials(trimmedAnswer),
+      difficulty: getDifficulty(trimmedAnswer),
+      type: "regular",
     };
   }
 
@@ -98,202 +145,286 @@ export class GameEngine {
   createInitialGameState(
     settings: RoomSettings,
     deck: Phrase[],
-    playerIds: string[],
-    includeUsed = true,
+    players: Record<string, Player>,
   ): { order: string[]; phraseMap: Record<string, Phrase>; state: GameState } {
-    const order = this.shuffle(deck)
-      .slice(0, settings.rounds)
-      .map((p) => p.id);
+    const order = deck.map((p) => p.id);
     const phraseMap = this.buildPhraseMap(deck);
-    const scores: Record<string, number> = {};
-    playerIds.forEach((id) => {
-      scores[id] = 0;
-    });
+    const scores: Record<string, number> = Object.fromEntries(Object.keys(players).map((id) => [id, 0]));
 
     const state: GameState = {
+      gameId: uniqueId(),
       phase: "solve",
       round: 1,
       rounds: settings.rounds,
       order,
-      ...(includeUsed ? { used: [] } : {}),
+      roster: players,
       scores,
-      answers: {},
-      votes: {},
-      deadline: this.now() + SOLVE_DURATION_MS,
-      doubleRound: Math.ceil(this.rng() * settings.rounds),
+      deadline: this.nowFn() + SOLVE_DURATION_MS,
+      solveDuration: SOLVE_DURATION_SECONDS,
     };
 
     return { order, phraseMap, state };
   }
 
-  getCurrentPhrase(state: GameState, phraseMap: Record<string, Phrase>): Phrase | null {
-    const id = state.order?.[state.round - 1];
+  getCurrentPhrase(state: GameState | null | undefined, phraseMap: Record<string, Phrase>): Phrase | null {
+    const id = state?.order?.[state.round - 1];
     return id ? phraseMap[id] || null : null;
   }
 
   isCorrectAnswer(guess: string, phrase: Phrase): boolean {
-    return !!guess && norm(guess) === norm(phrase.answer);
+    if (phrase.type === "creative") return false;
+    return !!guess && norm(guess) === norm(phrase.answer || "");
   }
 
-  buildAnswer(text: string, playerName: string, phrase: Phrase, auto = false): Answer {
+  buildAnswer(text: string, playerName: string, phrase: Phrase): Answer {
     const trimmed = text.trim().slice(0, 120);
     return {
-      text: trimmed || (auto ? "(time ran out)" : ""),
+      text: trimmed,
       isCorrect: this.isCorrectAnswer(trimmed, phrase),
       name: playerName,
-      submittedAt: this.now(),
+      submittedAt: this.nowFn(),
     };
   }
 
-  buildMissingAnswer(playerName: string): Answer {
-    return {
-      text: "(no answer)",
-      isCorrect: false,
-      name: playerName || "Player",
-      submittedAt: this.now(),
-    };
+  eligibleAnswer(phrase: Phrase, answer: Answer | null | undefined): boolean {
+    if (!answer || typeof answer.text !== "string") return false;
+    const trimmed = answer.text.trim();
+    if (!trimmed || answer.noAnswer) return false;
+    if (["(no answer)", "(time ran out)"].includes(trimmed.toLowerCase())) return false;
+    return phrase.type === "creative" || norm(trimmed) !== norm(phrase.answer || "");
   }
 
-  allPlayersActed(playerIds: string[], record: Record<string, unknown>): boolean {
-    return playerIds.length > 0 && playerIds.every((id) => Boolean(record[id]));
+  voteTargets(state: GameState, phrase: Phrase): [string, Answer][] {
+    return Object.entries(state.answers || {}).filter(([, a]) => this.eligibleAnswer(phrase, a));
   }
 
-  shouldStartVoting(answers: Record<string, Answer>): boolean {
-    const wrongCount = Object.values(answers).filter((a) => !a.isCorrect).length;
-    return wrongCount >= 2;
+  votersWhoCanVote(state: GameState, phrase: Phrase, connected: Record<string, Player>): string[] {
+    const targets = this.voteTargets(state, phrase).map(([id]) => id);
+    return Object.keys(state.roster || {}).filter((id) => connected[id] && targets.some((t) => t !== id));
   }
 
-  createVoteState(current: GameState): GameState {
+  eligibleVotes(state: GameState, phrase: Phrase): Record<string, string> {
+    const eligible = this.voteTargets(state, phrase).map(([id]) => id);
+    const roster = state.roster || {};
+    return Object.fromEntries(
+      Object.entries(state.votes || {}).filter(
+        ([voter, target]) => voter !== target && eligible.includes(target) && Object.hasOwn(roster, voter),
+      ),
+    );
+  }
+
+  createVoteState(current: GameState, phrase: Phrase): GameState {
+    const targets = this.voteTargets(current, phrase);
     return {
       ...current,
       phase: "vote",
-      voteDeadline: this.now() + VOTE_DURATION_MS,
-      votes: {},
+      voteDeadline: this.nowFn() + VOTE_DURATION_MS,
+      voteOrder: this.shuffle(targets.map(([id]) => id)),
+      votes: null,
     };
   }
 
-  isValidVote(state: GameState, voterId: string, targetId: string): boolean {
-    if (state.phase !== "vote") return false;
-    if (state.votes?.[voterId]) return false;
-    if (targetId === voterId) return false;
-    if (state.answers?.[targetId]?.isCorrect) return false;
-    return true;
-  }
-
-  computeRoundScoring(state: GameState, players: Record<string, Player>): RoundScoringResult {
+  computeRound(state: GameState, phrase: Phrase): GameState {
     const answers = state.answers || {};
-    const votes = state.votes || {};
+    const votes = this.eligibleVotes(state, phrase);
     const scores: Record<string, number> = { ...(state.scores || {}) };
-    Object.keys(players).forEach((id) => {
-      scores[id] = scores[id] || 0;
-    });
+    const roster = state.roster || {};
+    const correct: string[] = [];
 
-    const correctEntries = Object.entries(answers)
-      .filter(([, a]) => a.isCorrect)
-      .sort((a, b) => a[1].submittedAt - b[1].submittedAt);
-    const multiplier = state.round === state.doubleRound ? 2 : 1;
+    for (const id of Object.keys(roster)) {
+      scores[id] = Number(scores[id]) || 0;
+    }
 
-    correctEntries.forEach(([id], i) => {
-      scores[id] += (100 + (i === 0 ? 50 : i === 1 ? 25 : 0)) * multiplier;
-    });
+    if (phrase.type !== "creative") {
+      for (const [id, answer] of Object.entries(answers)) {
+        if (Object.hasOwn(roster, id) && answer.text && norm(answer.text) === norm(phrase.answer || "")) {
+          correct.push(id);
+          scores[id] = (scores[id] || 0) + CORRECT_POINTS;
+        }
+      }
+    }
 
     const counts: Record<string, number> = {};
-    Object.values(votes).forEach((target) => {
-      if (target !== "skip") counts[target] = (counts[target] || 0) + 1;
-    });
+    for (const id of Object.values(votes)) {
+      counts[id] = (counts[id] || 0) + 1;
+    }
 
-    const ranked: [string, number][] = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-    ranked.forEach(([id], i) => {
-      if (i < 3) scores[id] += [50, 25, 10][i] * multiplier;
-    });
+    const ranked: RankedAnswer[] = Object.entries(counts)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([id, count], _, arr) => {
+        const place = arr.findIndex((x) => x[1] === count) + 1;
+        const points = CREATIVE_POINTS[place - 1] || 0;
+        scores[id] = (scores[id] || 0) + points;
+        return { id, count, place, points };
+      });
 
-    const correctIds = correctEntries.map(([id]) => id);
     const historyEntry: RoundHistoryEntry = {
       round: state.round,
+      creative: phrase.type === "creative",
       answers,
       votes,
       ranked,
-      correct: correctIds,
+      correct,
     };
 
-    return { scores, ranked, correctIds, multiplier, historyEntry };
-  }
-
-  applyRoundResults(current: GameState, players: Record<string, Player>): GameState {
-    const { scores, ranked, correctIds, multiplier, historyEntry } = this.computeRoundScoring(current, players);
     return {
-      ...current,
+      ...state,
       phase: "results",
       scores,
-      roundHistory: [...(current.roundHistory || []), historyEntry],
+      roundHistory: [...asList(state.roundHistory), historyEntry],
       lastRanked: ranked,
-      lastAnswers: historyEntry.answers,
-      lastCorrect: correctIds,
-      lastMultiplier: multiplier,
+      lastAnswers: answers,
+      lastCorrect: correct,
     };
   }
 
-  createNextRoundPatch(state: GameState): Partial<GameState> {
-    if (state.round >= (state.rounds || DEFAULT_ROUNDS)) {
-      return { phase: "final" };
+  computeFinal(state: GameState, startedAt: number): GameState {
+    const scores: Record<string, number> = { ...(state.scores || {}) };
+    const baseScores: Record<string, number> = { ...scores };
+    const stats: Record<string, FinalPlayerStats> = {};
+    const roster = state.roster || {};
+
+    Object.keys(roster).forEach((id) => {
+      stats[id] = { votes: 0, correct: 0 };
+    });
+
+    for (const round of asList(state.roundHistory)) {
+      for (const target of Object.values(round.votes || {})) {
+        if (stats[target]) stats[target].votes++;
+      }
+      for (const id of asList(round.correct)) {
+        if (stats[id]) stats[id].correct++;
+      }
     }
-    return {
-      phase: "solve",
-      round: state.round + 1,
-      answers: {},
-      votes: {},
-      deadline: this.now() + SOLVE_DURATION_MS,
-      lastRanked: null,
-      lastAnswers: null,
-      lastCorrect: null,
-    };
-  }
 
-  computeLeaderboard(scores: Record<string, number>, players: Record<string, Player>): LeaderboardEntry[] {
-    return Object.entries(scores)
-      .map(([id, score]) => ({
-        id,
-        name: players[id]?.name || "Player",
-        score,
-      }))
-      .sort((a, b) => b.score - a.score);
-  }
-
-  computeAwards(entries: LeaderboardEntry[], history: RoundHistoryEntry[]): Award[] {
-    const stats: Record<string, PlayerStats> = {};
-    entries.forEach((p) => {
-      stats[p.id] = { name: p.name, votes: 0, correct: 0, wrong: 0 };
-    });
-
-    history.forEach((round) => {
-      Object.values(round.votes || {}).forEach((target) => {
-        if (target !== "skip" && stats[target]) stats[target].votes++;
-      });
-      Object.entries(round.answers || {}).forEach(([id, a]) => {
-        if (stats[id]) {
-          if (a.isCorrect) stats[id].correct++;
-          else stats[id].wrong++;
-        }
-      });
-    });
-
-    const awardDefs: [string, (s: PlayerStats) => number][] = [
-      ["Crowd Favorite", (s) => s.votes],
-      ["Fastest Thinker", (s) => s.correct],
-      ["Most Creative Wrong Answers", (s) => s.wrong],
+    const finalBonus: FinalBonus = { votes: [], correct: [] };
+    const bonusDefs: [keyof FinalPlayerStats, number][] = [
+      ["votes", VOTE_BONUS],
+      ["correct", CORRECT_BONUS],
     ];
 
-    const awards: Award[] = [];
-    awardDefs.forEach(([label, metric]) => {
-      const winner = Object.values(stats).sort((a, b) => metric(b) - metric(a))[0];
-      if (winner && metric(winner) > 0) {
-        awards.push({ label, winnerName: winner.name, value: metric(winner) });
+    for (const [key, bonus] of bonusDefs) {
+      const max = Math.max(0, ...Object.values(stats).map((x) => x[key]));
+      if (max > 0) {
+        for (const [id, x] of Object.entries(stats)) {
+          if (x[key] === max) {
+            scores[id] = (Number(scores[id]) || 0) + bonus;
+            finalBonus[key].push(id);
+          }
+        }
       }
-    });
-    return awards;
+    }
+
+    return {
+      ...state,
+      phase: "final",
+      scores,
+      baseScores,
+      finalBonus,
+      finalStats: stats,
+      finaleStartedAt: startedAt,
+    };
   }
 
-  getRemainingSeconds(deadline: number | undefined): number {
-    return Math.max(0, Math.ceil(((deadline || this.now()) - this.now()) / 1000));
+  createNextRoundState(current: GameState): GameState {
+    if (current.round >= (current.rounds || DEFAULT_ROUNDS)) {
+      return this.computeFinal(current, this.nowFn());
+    }
+    return {
+      ...current,
+      phase: "solve",
+      round: current.round + 1,
+      answers: null,
+      votes: null,
+      voteOrder: null,
+      voteDeadline: null,
+      deadline: this.nowFn() + SOLVE_DURATION_MS,
+      solveDuration: SOLVE_DURATION_SECONDS,
+      lastAnswers: null,
+      lastCorrect: null,
+      lastRanked: null,
+    };
+  }
+
+  standings(state: GameState): StandingEntry[] {
+    const entries = Object.entries(state.scores || {})
+      .map(([id, score]) => ({
+        id,
+        name: state.roster?.[id]?.name || "Player",
+        score: Number(score) || 0,
+      }))
+      .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+
+    return entries.map((entry) => ({
+      ...entry,
+      rank: entries.findIndex((e) => e.score === entry.score) + 1,
+      bonus: entry.score - (Number(state.baseScores?.[entry.id]) || 0),
+    }));
+  }
+
+  finaleSteps(state: GameState): FinaleStep[] {
+    const entries = this.standings(state);
+    const out: FinaleStep[] = [];
+    const names = (ids: string[]) => ids.map((id) => state.roster?.[id]?.name || "Player").join(" & ");
+
+    const awardDefs: [keyof FinalBonus, string, string, number, string][] = [
+      ["votes", "Crowd favorite", "🎭", VOTE_BONUS, "votes"],
+      ["correct", "Most correct answers", "🎯", CORRECT_BONUS, "correct answers"],
+    ];
+
+    for (const [key, title, icon, points, countName] of awardDefs) {
+      const ids = asList(state.finalBonus?.[key]);
+      out.push({
+        stage: "Bonus awards",
+        title,
+        icon,
+        name: ids.length ? names(ids) : "No award",
+        points: ids.length ? `+${points} points${ids.length > 1 ? " each" : ""}` : "",
+        detail: ids.length ? `${state.finalStats?.[ids[0]]?.[key] || 0} ${countName}` : "Nobody qualified this game",
+        ms: 3200,
+      });
+    }
+
+    const ranks = [...new Set(entries.map((e) => e.rank))].reverse();
+    for (const rank of ranks) {
+      const group = entries.filter((e) => e.rank === rank);
+      const champion = rank === 1;
+      out.push({
+        stage: champion ? "The winner reveal" : "Final standings",
+        title: champion
+          ? group.length > 1
+            ? "Co-champions!"
+            : "Champion!"
+          : `${group.length > 1 ? "Tied for " : ""}${ordinal(rank)} place`,
+        icon: champion ? "🏆" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "🎉",
+        name: group.map((e) => e.name).join(" & "),
+        points: `${group[0].score} points${group.length > 1 ? " each" : ""}`,
+        detail: champion ? "Wrong Answers Only" : "Score includes earned bonuses",
+        ms: champion ? 5000 : 2000,
+        champion,
+      });
+    }
+
+    return out;
+  }
+
+  revealPosition(state: GameState, now: number): RevealPosition {
+    const steps = this.finaleSteps(state);
+    const elapsed = Math.max(0, now - (state.finaleStartedAt || now));
+    let start = 0;
+
+    for (let i = 0; i < steps.length; i++) {
+      const step = steps[i];
+      if (elapsed < start + step.ms) {
+        return { steps, index: i, step, start, progress: (elapsed - start) / step.ms };
+      }
+      start += step.ms;
+    }
+
+    return { steps, index: steps.length, step: null, start, progress: 1 };
+  }
+
+  getRemainingSeconds(deadline: number | null | undefined): number {
+    return Math.max(0, Math.ceil(((deadline || this.nowFn()) - this.nowFn()) / 1000));
   }
 }
